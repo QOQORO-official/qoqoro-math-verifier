@@ -1,0 +1,338 @@
+[
+ {
+  "mode": "auto",
+  "group": "auto",
+  "plain": "int_0^(2pi) int_0^3 cos(ln(x)) dy dx",
+  "label": "auto-detect double integral"
+ },
+ {
+  "mode": "simplify",
+  "group": "auto",
+  "plain": "(3-sqrt(7))(3+sqrt(7))",
+  "label": "simplify conjugates"
+ },
+ {
+  "mode": "derivative",
+  "group": "auto",
+  "plain": "x^2*sin(x)",
+  "label": "differentiate a product"
+ },
+ {
+  "mode": "integral",
+  "group": "auto",
+  "plain": "int_0^pi sin(x) dx",
+  "label": "integrate exactly"
+ },
+ {
+  "mode": "solve",
+  "group": "auto",
+  "plain": "x^2-5x+6=0",
+  "label": "solve a quadratic"
+ },
+ {
+  "mode": "limit",
+  "group": "auto",
+  "plain": "lim x->0 sin(x)/x",
+  "label": "evaluate a limit"
+ },
+ {
+  "mode": "gradient",
+  "group": "auto",
+  "plain": "gradient sqrt(x^2+2y^2) at (2,2)",
+  "label": "gradient at a point"
+ },
+ {
+  "mode": "auto",
+  "group": "auto",
+  "plain": "[[1,2],[3,4]] * [[5,6],[7,8]]",
+  "label": "matrix multiply"
+ },
+ {
+  "mode": "simplify",
+  "group": "simplify",
+  "plain": "2x+3x-4",
+  "label": "combine like terms"
+ },
+ {
+  "mode": "simplify",
+  "group": "simplify",
+  "plain": "(3-sqrt(7))(3+sqrt(7))",
+  "label": "difference of squares"
+ },
+ {
+  "mode": "simplify",
+  "group": "simplify",
+  "plain": "(x-(3+sqrt(13)))(x-(3-sqrt(13)))",
+  "label": "expand shifted conjugates"
+ },
+ {
+  "mode": "derivative",
+  "group": "derivative",
+  "plain": "x^2*sin(x)",
+  "label": "product rule"
+ },
+ {
+  "mode": "derivative",
+  "group": "derivative",
+  "plain": "(x^2+1)/(x-1)",
+  "label": "quotient rule"
+ },
+ {
+  "mode": "derivative",
+  "group": "derivative",
+  "plain": "sin(x^2+3x)",
+  "label": "chain rule"
+ },
+ {
+  "mode": "integral",
+  "group": "integral",
+  "plain": "x^2+sin(x)",
+  "label": "indefinite integral"
+ },
+ {
+  "mode": "integral",
+  "group": "integral",
+  "plain": "int_0^pi sin(x) dx",
+  "label": "definite integral"
+ },
+ {
+  "mode": "integral",
+  "group": "integral",
+  "plain": "int_0^(2pi) int_0^3 cos(ln(x+2y)) dy dx",
+  "label": "multiple integral"
+ },
+ {
+  "mode": "solve",
+  "group": "solve",
+  "plain": "3x+2=x+10",
+  "label": "linear equation"
+ },
+ {
+  "mode": "solve",
+  "group": "solve",
+  "plain": "x^2-5x+6=0",
+  "label": "factorable quadratic"
+ },
+ {
+  "mode": "solve",
+  "group": "solve",
+  "plain": "x^2-5x+6=x+10",
+  "label": "irrational roots"
+ },
+ {
+  "mode": "limit",
+  "group": "limit",
+  "plain": "lim x->2 (x^2-4)/(x-2)",
+  "label": "removable singularity"
+ },
+ {
+  "mode": "limit",
+  "group": "limit",
+  "plain": "lim x->0 sin(x)/x",
+  "label": "trigonometric limit"
+ },
+ {
+  "mode": "limit",
+  "group": "limit",
+  "plain": "lim x->inf 1/x",
+  "label": "infinite limit"
+ },
+ {
+  "mode": "second-derivative",
+  "group": "second-derivative",
+  "plain": "x^5-3x^2",
+  "label": "polynomial curvature"
+ },
+ {
+  "mode": "second-derivative",
+  "group": "second-derivative",
+  "plain": "sin(x)+cos(x)",
+  "label": "trigonometric curvature"
+ },
+ {
+  "mode": "partial",
+  "group": "partial",
+  "plain": "x^2*y+y^3",
+  "label": "partial with respect to x"
+ },
+ {
+  "mode": "auto",
+  "group": "partial",
+  "plain": "d/dy (x^2*y+y^3)",
+  "label": "partial with respect to y"
+ },
+ {
+  "mode": "gradient",
+  "group": "gradient",
+  "plain": "gradient sqrt(x^2+2y^2) at (2,2)",
+  "label": "gradient at a point"
+ },
+ {
+  "mode": "gradient",
+  "group": "gradient",
+  "plain": "gradient x^2*y+sin(z)",
+  "label": "three-variable gradient"
+ },
+ {
+  "mode": "critical-points",
+  "group": "critical-points",
+  "plain": "x^3-3x+1",
+  "label": "cubic critical points"
+ },
+ {
+  "mode": "critical-points",
+  "group": "critical-points",
+  "plain": "x^2-4x+1",
+  "label": "quadratic minimum"
+ },
+ {
+  "mode": "tangent-line",
+  "group": "tangent-line",
+  "plain": "tangent x^3-3x+1 at 0",
+  "label": "polynomial at x = 0"
+ },
+ {
+  "mode": "tangent-line",
+  "group": "tangent-line",
+  "plain": "tangent sin(x) at 0",
+  "label": "sine at x = 0"
+ },
+ {
+  "mode": "taylor",
+  "group": "taylor",
+  "plain": "sin(x)",
+  "label": "sine about zero"
+ },
+ {
+  "mode": "taylor",
+  "group": "taylor",
+  "plain": "e^x",
+  "label": "exponential about zero"
+ },
+ {
+  "mode": "maclaurin",
+  "group": "maclaurin",
+  "plain": "cos(x)",
+  "label": "cosine series"
+ },
+ {
+  "mode": "maclaurin",
+  "group": "maclaurin",
+  "plain": "ln(1+x)",
+  "label": "logarithm series"
+ },
+ {
+  "mode": "laplace",
+  "group": "laplace",
+  "plain": "e^(-2t)",
+  "label": "exponential transform"
+ },
+ {
+  "mode": "laplace",
+  "group": "laplace",
+  "plain": "e^(-2t)*sin(t)^2",
+  "label": "trigonometric power"
+ },
+ {
+  "mode": "inverse-laplace",
+  "group": "inverse-laplace",
+  "plain": "1/(s-3)",
+  "label": "shifted reciprocal"
+ },
+ {
+  "mode": "inverse-laplace",
+  "group": "inverse-laplace",
+  "plain": "2/(s^2+4)",
+  "label": "quadratic denominator"
+ },
+ {
+  "mode": "definite-integral",
+  "group": "definite-integral",
+  "plain": "int_0^pi sin(x) dx",
+  "label": "area under sine"
+ },
+ {
+  "mode": "definite-integral",
+  "group": "definite-integral",
+  "plain": "int_0^inf e^(-x) dx",
+  "label": "improper integral"
+ },
+ {
+  "mode": "multiple-integral",
+  "group": "multiple-integral",
+  "plain": "int_0^3 int_0^2 x*y dy dx",
+  "label": "iterated integral"
+ },
+ {
+  "mode": "multiple-integral",
+  "group": "multiple-integral",
+  "plain": "int_0^(2pi) int_0^3 cos(ln(x)) dy dx",
+  "label": "trigonometric region"
+ },
+ {
+  "mode": "laplacian",
+  "group": "laplacian",
+  "plain": "laplacian x^2*y + y^3",
+  "label": "laplacian of f(x,y)"
+ },
+ {
+  "mode": "divergence",
+  "group": "divergence",
+  "plain": "div (x*y, y*z, z*x)",
+  "label": "divergence of F"
+ },
+ {
+  "mode": "curl",
+  "group": "curl",
+  "plain": "curl (x*y, y*z, z*x)",
+  "label": "curl of F"
+ },
+ {
+  "mode": "matrix-det",
+  "group": "matrix-det",
+  "plain": "det [[1,2],[3,4]]",
+  "label": "2×2 determinant"
+ },
+ {
+  "mode": "matrix-inv",
+  "group": "matrix-inv",
+  "plain": "inv [[2,1],[1,1]]",
+  "label": "2×2 inverse"
+ },
+ {
+  "mode": "matrix-transpose",
+  "group": "matrix-transpose",
+  "plain": "transpose [[1,2],[3,4]]",
+  "label": "transpose of a matrix"
+ },
+ {
+  "mode": "matrix-rank",
+  "group": "matrix-rank",
+  "plain": "rank [[1,2,3],[4,5,6]]",
+  "label": "rank of a 2×3 matrix"
+ },
+ {
+  "mode": "matrix-eigen",
+  "group": "matrix-eigen",
+  "plain": "eigen [[2,1],[1,2]]",
+  "label": "2×2 eigenvalues"
+ },
+ {
+  "mode": "auto",
+  "group": "sums",
+  "plain": "sum k from k=1 to 10",
+  "label": "sum of the first 10 integers"
+ },
+ {
+  "mode": "auto",
+  "group": "sums",
+  "plain": "sum k^2 from k=1 to 5",
+  "label": "sum of squares up to 5"
+ },
+ {
+  "mode": "auto",
+  "group": "sums",
+  "plain": "sum 2^k from k=0 to 4",
+  "label": "geometric sum of powers of 2"
+ }
+]

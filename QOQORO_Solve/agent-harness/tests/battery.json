@@ -1,0 +1,1143 @@
+[
+ {
+  "id": "deri-01",
+  "topic": "differentiation: power+chain",
+  "mode": "derivative",
+  "input": "(3*x^2+1)^5"
+ },
+ {
+  "id": "deri-02",
+  "topic": "differentiation: product",
+  "mode": "derivative",
+  "input": "x^2*sin(x)"
+ },
+ {
+  "id": "deri-03",
+  "topic": "differentiation: quotient",
+  "mode": "derivative",
+  "input": "(x^2+1)/(x-1)"
+ },
+ {
+  "id": "deri-04",
+  "topic": "differentiation: chain-trig",
+  "mode": "derivative",
+  "input": "sin(x^2+3*x)"
+ },
+ {
+  "id": "deri-05",
+  "topic": "differentiation: exp-trig",
+  "mode": "derivative",
+  "input": "exp(x)*cos(x)"
+ },
+ {
+  "id": "deri-06",
+  "topic": "differentiation: log",
+  "mode": "derivative",
+  "input": "ln(x^2+1)"
+ },
+ {
+  "id": "deri-07",
+  "topic": "differentiation: sqrt",
+  "mode": "derivative",
+  "input": "sqrt(1+x^2)"
+ },
+ {
+  "id": "deri-08",
+  "topic": "differentiation: variable power",
+  "mode": "derivative",
+  "input": "x^x"
+ },
+ {
+  "id": "deri-09",
+  "topic": "differentiation: inverse trig",
+  "mode": "derivative",
+  "input": "arctan(x^2)"
+ },
+ {
+  "id": "deri-10",
+  "topic": "differentiation: inverse trig",
+  "mode": "derivative",
+  "input": "arcsin(2*x)"
+ },
+ {
+  "id": "deri-11",
+  "topic": "differentiation: hyperbolic",
+  "mode": "derivative",
+  "input": "sinh(x)*cosh(x)"
+ },
+ {
+  "id": "deri-12",
+  "topic": "differentiation: nested",
+  "mode": "derivative",
+  "input": "exp(sin(x^2))"
+ },
+ {
+  "id": "deri-13",
+  "topic": "differentiation: reciprocal",
+  "mode": "derivative",
+  "input": "1/(1+exp(-x))"
+ },
+ {
+  "id": "deri-14",
+  "topic": "differentiation: tan",
+  "mode": "derivative",
+  "input": "tan(3*x)"
+ },
+ {
+  "id": "deri-15",
+  "topic": "differentiation: log quotient",
+  "mode": "derivative",
+  "input": "ln((1+x)/(1-x))"
+ },
+ {
+  "id": "deri-16",
+  "topic": "differentiation: power of trig",
+  "mode": "derivative",
+  "input": "sin(x)^3"
+ },
+ {
+  "id": "seco-17",
+  "topic": "second derivative",
+  "mode": "second-derivative",
+  "input": "x^3*sin(x)"
+ },
+ {
+  "id": "seco-18",
+  "topic": "second derivative",
+  "mode": "second-derivative",
+  "input": "exp(-x^2)"
+ },
+ {
+  "id": "seco-19",
+  "topic": "second derivative",
+  "mode": "second-derivative",
+  "input": "ln(x)/x"
+ },
+ {
+  "id": "nth--20",
+  "topic": "n-th derivative",
+  "mode": "nth-derivative",
+  "input": "x^4; 4",
+  "expect": "24"
+ },
+ {
+  "id": "nth--21",
+  "topic": "n-th derivative",
+  "mode": "nth-derivative",
+  "input": "sin(2*x); 3"
+ },
+ {
+  "id": "nth--22",
+  "topic": "n-th derivative",
+  "mode": "nth-derivative",
+  "input": "x^5*exp(x); 2"
+ },
+ {
+  "id": "inte-23",
+  "topic": "integration: power",
+  "mode": "integral",
+  "input": "x^3-2*x+5"
+ },
+ {
+  "id": "inte-24",
+  "topic": "integration: trig",
+  "mode": "integral",
+  "input": "sin(3*x)"
+ },
+ {
+  "id": "inte-25",
+  "topic": "integration: exp",
+  "mode": "integral",
+  "input": "exp(2*x)"
+ },
+ {
+  "id": "inte-26",
+  "topic": "integration: arctan",
+  "mode": "integral",
+  "input": "1/(1+x^2)"
+ },
+ {
+  "id": "inte-27",
+  "topic": "integration: log",
+  "mode": "integral",
+  "input": "1/x"
+ },
+ {
+  "id": "inte-28",
+  "topic": "integration: substitution",
+  "mode": "integral",
+  "input": "x*exp(x^2)"
+ },
+ {
+  "id": "inte-29",
+  "topic": "integration: substitution",
+  "mode": "integral",
+  "input": "2*x*cos(x^2)"
+ },
+ {
+  "id": "inte-30",
+  "topic": "integration: by parts",
+  "mode": "integral",
+  "input": "x*exp(x)"
+ },
+ {
+  "id": "inte-31",
+  "topic": "integration: by parts",
+  "mode": "integral",
+  "input": "x*sin(x)"
+ },
+ {
+  "id": "inte-32",
+  "topic": "integration: by parts",
+  "mode": "integral",
+  "input": "ln(x)"
+ },
+ {
+  "id": "inte-33",
+  "topic": "integration: trig power",
+  "mode": "integral",
+  "input": "sin(x)^2"
+ },
+ {
+  "id": "inte-34",
+  "topic": "integration: trig",
+  "mode": "integral",
+  "input": "tan(x)"
+ },
+ {
+  "id": "inte-35",
+  "topic": "integration: partial fractions",
+  "mode": "integral",
+  "input": "1/(x^2-1)"
+ },
+ {
+  "id": "inte-36",
+  "topic": "integration: rational",
+  "mode": "integral",
+  "input": "(2*x+3)/(x^2+3*x+2)"
+ },
+ {
+  "id": "inte-37",
+  "topic": "integration: sqrt",
+  "mode": "integral",
+  "input": "sqrt(x)"
+ },
+ {
+  "id": "inte-38",
+  "topic": "integration: arcsin",
+  "mode": "integral",
+  "input": "1/sqrt(1-x^2)"
+ },
+ {
+  "id": "inte-39",
+  "topic": "integration: sec^2",
+  "mode": "integral",
+  "input": "1/cos(x)^2"
+ },
+ {
+  "id": "inte-40",
+  "topic": "integration: exp-trig by parts",
+  "mode": "integral",
+  "input": "exp(x)*sin(x)"
+ },
+ {
+  "id": "inte-41",
+  "topic": "integration: polynomial",
+  "mode": "integral",
+  "input": "(x+1)^3"
+ },
+ {
+  "id": "defi-42",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "x^2; x; 0; 1",
+  "expect": "1/3"
+ },
+ {
+  "id": "defi-43",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "sin(x); x; 0; pi",
+  "expect": "2"
+ },
+ {
+  "id": "defi-44",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "exp(x); x; 0; 1"
+ },
+ {
+  "id": "defi-45",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "1/x; x; 1; e",
+  "expect": "1"
+ },
+ {
+  "id": "defi-46",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "x*exp(x); x; 0; 1",
+  "expect": "1"
+ },
+ {
+  "id": "defi-47",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "1/(1+x^2); x; 0; 1"
+ },
+ {
+  "id": "defi-48",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "sqrt(x); x; 0; 4"
+ },
+ {
+  "id": "defi-49",
+  "topic": "definite integral",
+  "mode": "definite-integral",
+  "input": "cos(x)^2; x; 0; pi"
+ },
+ {
+  "id": "mult-50",
+  "topic": "multiple integral",
+  "mode": "multiple-integral",
+  "input": "sin(x+y); y:1..pi; x:2..3"
+ },
+ {
+  "id": "mult-51",
+  "topic": "multiple integral",
+  "mode": "multiple-integral",
+  "input": "x*y; y:0..x; x:0..1"
+ },
+ {
+  "id": "mult-52",
+  "topic": "multiple integral",
+  "mode": "multiple-integral",
+  "input": "x^2+y^2; y:0..1; x:0..1"
+ },
+ {
+  "id": "mult-53",
+  "topic": "multiple integral",
+  "mode": "multiple-integral",
+  "input": "exp(x+y); y:0..1; x:0..1"
+ },
+ {
+  "id": "limi-54",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 sin(x)/x",
+  "expect": "1"
+ },
+ {
+  "id": "limi-55",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 (1-cos(x))/x^2",
+  "expect": "1/2"
+ },
+ {
+  "id": "limi-56",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 (exp(x)-1)/x",
+  "expect": "1"
+ },
+ {
+  "id": "limi-57",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->1 (x^2-1)/(x-1)",
+  "expect": "2"
+ },
+ {
+  "id": "limi-58",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->inf (3*x^2+1)/(x^2-5)",
+  "expect": "3"
+ },
+ {
+  "id": "limi-59",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 x*ln(x)"
+ },
+ {
+  "id": "limi-60",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->inf (1+1/x)^x",
+  "expect": "e"
+ },
+ {
+  "id": "limi-61",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 tan(3*x)/x",
+  "expect": "3"
+ },
+ {
+  "id": "limi-62",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->2 (x^3-8)/(x-2)",
+  "expect": "12"
+ },
+ {
+  "id": "limi-63",
+  "topic": "limit",
+  "mode": "limit",
+  "input": "lim x->0 (sin(x)-x)/x^3"
+ },
+ {
+  "id": "macl-64",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "exp(x)"
+ },
+ {
+  "id": "macl-65",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "sin(x)"
+ },
+ {
+  "id": "macl-66",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "cos(x); 4"
+ },
+ {
+  "id": "macl-67",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "ln(1+x); 5"
+ },
+ {
+  "id": "macl-68",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "1/(1-x); 5"
+ },
+ {
+  "id": "tayl-69",
+  "topic": "series",
+  "mode": "taylor",
+  "input": "ln(x); 1; 4"
+ },
+ {
+  "id": "tayl-70",
+  "topic": "series",
+  "mode": "taylor",
+  "input": "sqrt(x); 4; 3"
+ },
+ {
+  "id": "macl-71",
+  "topic": "series",
+  "mode": "maclaurin",
+  "input": "arctan(x); 5"
+ },
+ {
+  "id": "solv-72",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^2-5*x+6=0"
+ },
+ {
+  "id": "solv-73",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "2*x^2+3*x-2=0"
+ },
+ {
+  "id": "solv-74",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^2+1=0"
+ },
+ {
+  "id": "solv-75",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^3-6*x^2+11*x-6=0"
+ },
+ {
+  "id": "solv-76",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^4-5*x^2+4=0"
+ },
+ {
+  "id": "solv-77",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "3*x+7=1"
+ },
+ {
+  "id": "solv-78",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^2=2"
+ },
+ {
+  "id": "solv-79",
+  "topic": "equations",
+  "mode": "solve",
+  "input": "x^3-x=0"
+ },
+ {
+  "id": "part-80",
+  "topic": "partial derivative",
+  "mode": "partial",
+  "input": "x^2*y + sin(y); x"
+ },
+ {
+  "id": "part-81",
+  "topic": "partial derivative",
+  "mode": "partial",
+  "input": "x^2*y + sin(y); y"
+ },
+ {
+  "id": "part-82",
+  "topic": "partial derivative",
+  "mode": "partial",
+  "input": "exp(x*y); y"
+ },
+ {
+  "id": "mixe-83",
+  "topic": "mixed partial",
+  "mode": "mixed-partial",
+  "input": "x^2*y^3; x; y"
+ },
+ {
+  "id": "mixe-84",
+  "topic": "mixed partial",
+  "mode": "mixed-partial",
+  "input": "sin(x*y); x; y"
+ },
+ {
+  "id": "grad-85",
+  "topic": "gradient",
+  "mode": "gradient",
+  "input": "sqrt(x^2+y^2); x,y; at 2,2"
+ },
+ {
+  "id": "grad-86",
+  "topic": "gradient",
+  "mode": "gradient",
+  "input": "x^2*y+y^3; x,y; at 1,2"
+ },
+ {
+  "id": "impl-87",
+  "topic": "implicit differentiation",
+  "mode": "implicit",
+  "input": "x^2+y^2-1; y; x"
+ },
+ {
+  "id": "impl-88",
+  "topic": "implicit differentiation",
+  "mode": "implicit",
+  "input": "x^3+y^3-6*x*y; y; x"
+ },
+ {
+  "id": "crit-89",
+  "topic": "critical points",
+  "mode": "critical-points",
+  "input": "x^3-3*x"
+ },
+ {
+  "id": "crit-90",
+  "topic": "critical points",
+  "mode": "critical-points",
+  "input": "x^3-6*x^2+9*x+1"
+ },
+ {
+  "id": "crit-91",
+  "topic": "critical points",
+  "mode": "critical-points",
+  "input": "x^4-8*x^2"
+ },
+ {
+  "id": "tang-92",
+  "topic": "tangent line",
+  "mode": "tangent-line",
+  "input": "x^2; at 1"
+ },
+ {
+  "id": "tang-93",
+  "topic": "tangent line",
+  "mode": "tangent-line",
+  "input": "sin(x); at 0"
+ },
+ {
+  "id": "tang-94",
+  "topic": "tangent line",
+  "mode": "tangent-line",
+  "input": "exp(x); at 1"
+ },
+ {
+  "id": "tang-95",
+  "topic": "tangent line",
+  "mode": "tangent-line",
+  "input": "x^3-2*x; at 2"
+ },
+ {
+  "id": "lapl-96",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "exp(-2*t)"
+ },
+ {
+  "id": "lapl-97",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "t*exp(-t)"
+ },
+ {
+  "id": "lapl-98",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "sin(3*t)"
+ },
+ {
+  "id": "lapl-99",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "cos(2*t)"
+ },
+ {
+  "id": "lapl-100",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "t^2"
+ },
+ {
+  "id": "lapl-101",
+  "topic": "Laplace transform",
+  "mode": "laplace",
+  "input": "exp(-t)*sin(2*t)"
+ },
+ {
+  "id": "inve-102",
+  "topic": "inverse Laplace",
+  "mode": "inverse-laplace",
+  "input": "1/(s^2+4)"
+ },
+ {
+  "id": "inve-103",
+  "topic": "inverse Laplace",
+  "mode": "inverse-laplace",
+  "input": "1/(s+3)"
+ },
+ {
+  "id": "inve-104",
+  "topic": "inverse Laplace",
+  "mode": "inverse-laplace",
+  "input": "s/(s^2+9)"
+ },
+ {
+  "id": "inve-105",
+  "topic": "inverse Laplace",
+  "mode": "inverse-laplace",
+  "input": "1/s^2"
+ },
+ {
+  "id": "inve-106",
+  "topic": "inverse Laplace",
+  "mode": "inverse-laplace",
+  "input": "1/((s+1)*(s+2))"
+ },
+ {
+  "id": "lapl-107",
+  "topic": "Laplace IVP",
+  "mode": "laplace-ode",
+  "input": "y''+y=0,y(0)=1,y'(0)=0"
+ },
+ {
+  "id": "lapl-108",
+  "topic": "Laplace IVP",
+  "mode": "laplace-ode",
+  "input": "y'+2*y=0,y(0)=3"
+ },
+ {
+  "id": "lapl-109",
+  "topic": "Laplace IVP",
+  "mode": "laplace-ode",
+  "input": "y''+3*y'+2*y=0,y(0)=1,y'(0)=0"
+ },
+ {
+  "id": "lapl-110",
+  "topic": "Laplace IVP",
+  "mode": "laplace-ode",
+  "input": "y''-y=0,y(0)=0,y'(0)=1"
+ },
+ {
+  "id": "simp-111",
+  "topic": "simplification",
+  "mode": "simplify",
+  "input": "(x^2-1)/(x-1)"
+ },
+ {
+  "id": "simp-112",
+  "topic": "simplification",
+  "mode": "simplify",
+  "input": "sin(x)^2+cos(x)^2"
+ },
+ {
+  "id": "simp-113",
+  "topic": "simplification",
+  "mode": "simplify",
+  "input": "2*x+3*x-x"
+ },
+ {
+  "id": "simp-114",
+  "topic": "simplification",
+  "mode": "simplify",
+  "input": "(x+1)^2-(x-1)^2"
+ },
+ {
+  "id": "matrix-115",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[1,2],[3,4]]"
+ },
+ {
+  "id": "matrix-116",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[2,0,1],[1,3,2],[1,1,1]]"
+ },
+ {
+  "id": "matrix-117",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[1,2,3,4],[0,1,2,3],[1,0,1,2],[2,1,0,1]]"
+ },
+ {
+  "id": "matrix-118",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[a,b],[c,d]]"
+ },
+ {
+  "id": "matrix-119",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[a,1,0],[1,a,1],[0,1,a]]"
+ },
+ {
+  "id": "matrix-120",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[3,-1,2],[0,4,1],[5,2,-3]]"
+ },
+ {
+  "id": "matrix-121",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[1/2,1/3],[1/4,1/5]]"
+ },
+ {
+  "id": "matrix-122",
+  "topic": "determinant",
+  "mode": "matrix-det",
+  "input": "det [[2,1,0,0],[1,2,1,0],[0,1,2,1],[0,0,1,2]]"
+ },
+ {
+  "id": "matrix-123",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[2,1],[1,1]]"
+ },
+ {
+  "id": "matrix-124",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[1,2,3],[0,1,4],[5,6,0]]"
+ },
+ {
+  "id": "matrix-125",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[a,b],[c,d]]"
+ },
+ {
+  "id": "matrix-126",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[1/2,1/3],[1/4,1/5]]"
+ },
+ {
+  "id": "matrix-127",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[4,7],[2,6]]"
+ },
+ {
+  "id": "matrix-128",
+  "topic": "inverse",
+  "mode": "matrix-inv",
+  "input": "inv [[2,-1,0],[-1,2,-1],[0,-1,2]]"
+ },
+ {
+  "id": "matrix-129",
+  "topic": "transpose",
+  "mode": "matrix-transpose",
+  "input": "transpose [[1,2,3],[4,5,6]]"
+ },
+ {
+  "id": "matrix-130",
+  "topic": "transpose",
+  "mode": "matrix-transpose",
+  "input": "transpose [[a,b],[c,d]]"
+ },
+ {
+  "id": "matrix-131",
+  "topic": "rank",
+  "mode": "matrix-rank",
+  "input": "rank [[1,2,3],[4,5,6]]"
+ },
+ {
+  "id": "matrix-132",
+  "topic": "rank",
+  "mode": "matrix-rank",
+  "input": "rank [[1,2,3],[2,4,6],[1,1,1]]"
+ },
+ {
+  "id": "matrix-133",
+  "topic": "rank",
+  "mode": "matrix-rank",
+  "input": "rank [[1,2],[2,4],[3,6]]"
+ },
+ {
+  "id": "matrix-134",
+  "topic": "rank",
+  "mode": "matrix-rank",
+  "input": "rank [[0,0],[0,0]]"
+ },
+ {
+  "id": "matrix-135",
+  "topic": "rref",
+  "mode": "matrix-rref",
+  "input": "rref [[1,2,-1,3],[2,4,1,0],[1,2,2,-3]]"
+ },
+ {
+  "id": "matrix-136",
+  "topic": "rref",
+  "mode": "matrix-rref",
+  "input": "rref [[2,4],[1,3]]"
+ },
+ {
+  "id": "matrix-137",
+  "topic": "rref",
+  "mode": "matrix-rref",
+  "input": "rref [[0,1,2],[1,0,3],[2,1,8]]"
+ },
+ {
+  "id": "matrix-138",
+  "topic": "null space",
+  "mode": "matrix-nullspace",
+  "input": "null [[1,2,3],[2,4,6]]"
+ },
+ {
+  "id": "matrix-139",
+  "topic": "null space",
+  "mode": "matrix-nullspace",
+  "input": "null [[1,1,0],[0,1,1]]"
+ },
+ {
+  "id": "matrix-140",
+  "topic": "null space",
+  "mode": "matrix-nullspace",
+  "input": "null [[1,2],[3,4]]"
+ },
+ {
+  "id": "matrix-141",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[2,1],[1,2]]"
+ },
+ {
+  "id": "matrix-142",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[0,-1],[1,0]]"
+ },
+ {
+  "id": "matrix-143",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[2,0,0],[1,3,0],[4,5,6]]"
+ },
+ {
+  "id": "matrix-144",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[4,1],[2,3]]"
+ },
+ {
+  "id": "matrix-145",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[2,1],[0,2]]"
+ },
+ {
+  "id": "matrix-146",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[1,1],[1,0]]"
+ },
+ {
+  "id": "matrix-147",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[2,1,1],[1,2,1],[1,1,2]]"
+ },
+ {
+  "id": "matrix-148",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[1,2,3],[4,5,6],[7,8,10]]"
+ },
+ {
+  "id": "matrix-149",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[1,-2],[1,3]]"
+ },
+ {
+  "id": "matrix-150",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[5,4],[1,2]]"
+ },
+ {
+  "id": "matrix-151",
+  "topic": "eigenvalues",
+  "mode": "matrix-eigen",
+  "input": "eigen [[3,0,0],[0,3,0],[0,0,3]]"
+ },
+ {
+  "id": "matrix-152",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,2],[3,4]] * [[5,6],[7,8]]"
+ },
+ {
+  "id": "matrix-153",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,2],[3,4]] + 2*[[1,0],[0,1]]"
+ },
+ {
+  "id": "matrix-154",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,2],[3,4]]^3"
+ },
+ {
+  "id": "matrix-155",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[2,1],[1,1]]^-1"
+ },
+ {
+  "id": "matrix-156",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "det([[1,2],[3,4]]) * [[1,0],[0,1]]"
+ },
+ {
+  "id": "matrix-157",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,2,3]]*[[1],[2],[3]]"
+ },
+ {
+  "id": "matrix-158",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,2],[3,4]]^T"
+ },
+ {
+  "id": "matrix-159",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[a,b],[c,d]]*[[1,0],[1,1]]"
+ },
+ {
+  "id": "matrix-160",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "[[1,0],[0,1]] - 3*[[1,2],[3,4]]"
+ },
+ {
+  "id": "matrix-161",
+  "topic": "matrix arithmetic",
+  "mode": "matrix-arith",
+  "input": "tr([[1,2],[3,4]])"
+ },
+ {
+  "id": "linear-162",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "2x + y = 3; x + 3y = 5"
+ },
+ {
+  "id": "linear-163",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "x+y+z=6, 2y+5z=-4, 2x+5y-z=27"
+ },
+ {
+  "id": "linear-164",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "x + y + z = 1; 2x + 2y + 2z = 2"
+ },
+ {
+  "id": "linear-165",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "x + y = 1; x + y = 2"
+ },
+ {
+  "id": "linear-166",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "3x - 2y = 4; 6x - 4y = 8"
+ },
+ {
+  "id": "linear-167",
+  "topic": "linear systems",
+  "mode": "linear-system",
+  "input": "x/2 + y/3 = 1; x - y = 1"
+ },
+ {
+  "id": "sums-168",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum k from k=1 to 10"
+ },
+ {
+  "id": "sums-169",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum k^2 from k=1 to 5"
+ },
+ {
+  "id": "sums-170",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum 2^k from k=0 to 4"
+ },
+ {
+  "id": "sums-171",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum k from k=1 to n"
+ },
+ {
+  "id": "sums-172",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum k^2 from k=1 to n"
+ },
+ {
+  "id": "sums-173",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum k^3 from k=1 to n"
+ },
+ {
+  "id": "sums-174",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum 3^k from k=0 to n"
+ },
+ {
+  "id": "sums-175",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum 1/k from k=1 to 4"
+ },
+ {
+  "id": "sums-176",
+  "topic": "sums",
+  "mode": "sums",
+  "input": "sum (2*k-1) from k=1 to n"
+ },
+ {
+  "id": "laplac-177",
+  "topic": "vector calculus",
+  "mode": "laplacian",
+  "input": "laplacian x^2*y + y^3"
+ },
+ {
+  "id": "laplac-178",
+  "topic": "vector calculus",
+  "mode": "laplacian",
+  "input": "laplacian x^2 - y^2"
+ },
+ {
+  "id": "laplac-179",
+  "topic": "vector calculus",
+  "mode": "laplacian",
+  "input": "laplacian x^2+y^2+z^2"
+ },
+ {
+  "id": "diverg-180",
+  "topic": "vector calculus",
+  "mode": "divergence",
+  "input": "div (x*y, y*z, z*x)"
+ },
+ {
+  "id": "diverg-181",
+  "topic": "vector calculus",
+  "mode": "divergence",
+  "input": "div (x^2, y^2)"
+ },
+ {
+  "id": "curl-182",
+  "topic": "vector calculus",
+  "mode": "curl",
+  "input": "curl (x*y, y*z, z*x)"
+ },
+ {
+  "id": "curl-183",
+  "topic": "vector calculus",
+  "mode": "curl",
+  "input": "curl (-y, x)"
+ },
+ {
+  "id": "curl-184",
+  "topic": "vector calculus",
+  "mode": "curl",
+  "input": "curl (y*z, x*z, x*y)"
+ },
+ {
+  "id": "gradie-185",
+  "topic": "vector calculus",
+  "mode": "gradient",
+  "input": "gradient sqrt(x^2+2y^2) at (2,2)"
+ },
+ {
+  "id": "gradie-186",
+  "topic": "vector calculus",
+  "mode": "gradient",
+  "input": "gradient x^2*y + z"
+ },
+ {
+  "id": "solve-187",
+  "topic": "equations (numeric roots)",
+  "mode": "solve",
+  "input": "x^3+x+1=0"
+ },
+ {
+  "id": "solve-188",
+  "topic": "equations (numeric roots)",
+  "mode": "solve",
+  "input": "x^4-2=0"
+ }
+]

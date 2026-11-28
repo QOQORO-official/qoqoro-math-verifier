@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QOQORO Solve</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script defer id="mathlive-js" src="https://cdn.jsdelivr.net/npm/mathlive@0.104.0/dist/mathlive.min.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --accent:#1aa9df;
+    --accent-dark:#1286b7;
+    --accent-soft:#35c4ef;
+    --ink:#1f2430;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --cyan-bar:#e6f9fb;
+    --cyan-edge:#bfeef4;
+    --radius:14px;
+    --sp:8px;
+  }
+  *{ box-sizing:border-box; }
+  /* Hide MathLive's tooltip bubbles (e.g. the "Toggle virtual keyboard"
+     pill that overlaps the card title). Toggle button itself stays
+     fully functional — only the tooltip layer is suppressed. */
+  .ML__tooltip, .ML__tooltip *,
+  .ML__ui .ML__tooltip, .ML__ui .ML__tooltip *{
+    display:none !important;
+    visibility:hidden !important;
+    opacity:0 !important;
+    pointer-events:none !important;
+  }
+  html{
+    min-height:100%;
+    scroll-behavior:smooth;
+    background:#293774;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    padding:32px 16px 64px;
+    background:#293774;
+  }
+  /* subtle decorative circles (original QOQORO Solve backdrop) */
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    z-index:-1;
+    width:34rem;
+    height:34rem;
+    border-radius:50%;
+    background:rgba(255,255,255,.035);
+  }
+  body::before{ top:-18rem; left:-12rem; }
+  body::after{ right:-14rem; bottom:-20rem; }
+  .brand-title{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:.2px;
+    margin:8px 0 24px;
+    text-shadow:0 2px 8px rgba(26,169,223,.35);
+  }
+  .brand-q{
+    width:1.28em;
+    height:1.28em;
+    object-fit:cover;
+    transform:translateY(0.03em);
+  }
+  .brand-solve{
+    margin-left:0.28em;
+    color:#35c4ef;
+  }
+
+  /* ---------- main card ---------- */
+  .card{
+    position:relative;
+    max-width:860px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:0 18px 48px rgba(9,20,51,.45);
+    padding:24px;
+    overflow:hidden;
+  }
+
+  /* ---------- tab strip ---------- */
+  .tabs{
+    display:flex;
+    flex-wrap:wrap;
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+  .tab{
+    flex:1 1 auto;
+    min-width:64px;
+    border:none;
+    border-right:1px solid var(--line);
+    background:#fff;
+    color:#374151;
+    font-size:15px;
+    font-weight:600;
+    padding:12px 8px;
+    cursor:pointer;
+    transition:background .15s,color .15s;
+  }
+  .tab:last-child{ border-right:none; }
+  .tab:hover{ background:#f4fafd; }
+  .tab.active{ background:var(--accent); color:#fff; }
+
+  .pad-pane{ min-height:168px; }
+
+  /* ---------- button grids ---------- */
+  .pad-grid{
+    display:grid;
+    grid-template-columns:repeat(11,minmax(0,1fr));
+    gap:8px;
+  }
+  .pad-grid.greek{ grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .pad-grid.trig{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .pad-grid.calc{ grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .pad-grid.matrix{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .pbtn{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:8px;
+    min-height:48px;
+    padding:6px 4px;
+    font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .12s,box-shadow .12s,border-color .12s;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.1;
+  }
+  .pbtn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 10px rgba(0,0,0,.12);
+    border-color:#d1d5db;
+  }
+  .pbtn:active{ transform:translateY(0); box-shadow:none; }
+  .pbtn .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:11px; line-height:1; }
+  .pbtn .frac hr{ width:14px; border:none; border-top:1.5px solid var(--ink); margin:2px 0; }
+  .pbtn .katex{ font-size:1em; line-height:1.2; }
+  .pbtn .katex-display{ margin:0; }
+
+  .pad-placeholder{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:168px;
+    color:var(--muted);
+    border:1px dashed var(--line);
+    border-radius:10px;
+    background:#fbfbfc;
+  }
+  .pad-placeholder .glyph{ font-size:28px; color:#c3c9d2; }
+  .pad-placeholder p{ margin:0; font-size:14px; }
+  .pad-placeholder small{ font-size:12px; color:#9ca3af; }
+
+  /* ---------- mode chips ---------- */
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:16px 0;
+    position:relative;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    border-radius:999px;
+    padding:8px 18px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
+  }
+  .chip:hover{ border-color:#8ed4ee; box-shadow:0 2px 8px rgba(26,169,223,.14); }
+  .chip.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip .caret{ margin-left:6px; font-size:11px; }
+
+  .dropdown{
+    position:absolute;
+    top:calc(100% + 6px);
+    right:0;
+    z-index:40;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.18);
+    padding:12px;
+    width:min(420px,calc(100vw - 24px));
+    max-height:60vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    z-index:70;
+  }
+  .dropdown[hidden]{ display:none; }
+  .see-all-group{ margin-bottom:10px; }
+  .see-all-group:last-child{ margin-bottom:0; }
+  .see-all-group .dropdown-title{ margin:6px 0 6px; }
+  .dropdown-title{
+    font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 8px;
+  }
+  .dropdown-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:8px;
+  }
+  .dropdown .chip{ width:100%; text-align:left; padding:8px 12px; font-weight:500; }
+
+  /* ---------- input row ---------- */
+  .input-row{
+    display:flex;
+    gap:8px;
+    align-items:stretch;
+  }
+  #mf-live{
+    flex:1;
+    min-width:0;
+    display:block;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:17px;
+    padding:10px 14px;
+    min-height:50px;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  #mf-live:focus, #mf-live:focus-within{
+    border-color:var(--accent-soft);
+    box-shadow:0 0 0 3px rgba(26,169,223,.20);
+  }
+  #mf-live[hidden]{ display:none; }
+  #mf{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:17px;
+    padding:14px 16px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s,box-shadow .15s;
+    min-width:0;
+  }
+  #mf:focus{ border-color:var(--accent-soft); box-shadow:0 0 0 3px rgba(26,169,223,.20); }
+  #mf[type="hidden"]{ display:none; }
+  /* slim live KaTeX preview (fallback mode only) */
+  #mf-preview{
+    margin:0 0 6px;
+    padding:5px 14px;
+    min-height:30px;
+    font-size:16px;
+    color:var(--ink);
+    border:1px dashed var(--line);
+    border-radius:8px;
+    background:#fbfbfc;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  #mf-preview[hidden]{ display:none; }
+  #mf-preview:empty::before{
+    content:"Live preview";
+    color:#c3c9d2;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  #go-btn{
+    border:none;
+    border-radius:10px;
+    background:var(--accent);
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    padding:0 28px;
+    cursor:pointer;
+    transition:background .15s,transform .1s;
+  }
+  #go-btn:hover:not(:disabled){ background:var(--accent-dark); }
+  #go-btn:active:not(:disabled){ transform:scale(.97); }
+  #go-btn:disabled{ background:#a8d9ec; cursor:not-allowed; }
+
+  .go-note{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color:var(--muted);
+    margin-top:8px;
+  }
+  .go-note[hidden]{ display:none; }
+  .spinner{
+    width:12px; height:12px;
+    border:2px solid #bfe6f5;
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    flex:none;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ---------- detected badge ---------- */
+  #detected{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--muted);
+    background:#f9fafb;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px 12px;
+    display:inline-block;
+  }
+  #detected:empty{ display:none; }
+  #detected b{ color:var(--ink); }
+
+  /* ---------- examples ---------- */
+  .examples-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid #f3f4f6;
+    position:relative;
+  }
+  .try-label{ font-size:13px; font-weight:700; color:var(--muted); }
+  .example-chip{
+    border:1px solid #cdeaf6;
+    background:#f4fbfe;
+    color:#0f6f97;
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:13px;
+    cursor:pointer;
+    transition:background .15s,border-color .15s;
+  }
+  .example-chip:hover{ background:#e2f4fc; border-color:#8ed4ee; }
+  .more-ex-btn{
+    border:none; background:none; color:var(--accent);
+    font-size:13px; font-weight:700; cursor:pointer; padding:6px 8px;
+  }
+  .more-ex-btn:hover{ text-decoration:underline; }
+
+  .examples-panel{
+    position:absolute;
+    top:calc(100% + 6px);
+    left:0;
+    z-index:40;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.18);
+    padding:12px;
+    width:min(520px,calc(100vw - 24px));
+    max-height:60vh;
+    max-height:60dvh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    z-index:70;
+  }
+  .examples-panel[hidden]{ display:none; }
+  .ex-group{ border-bottom:1px solid #f3f4f6; }
+  .ex-group:last-child{ border-bottom:none; }
+  .ex-group summary{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 6px;
+    font-size:14px; font-weight:600;
+    cursor:pointer; list-style:none;
+    border-radius:8px;
+  }
+  .ex-group summary::-webkit-details-marker{ display:none; }
+  .ex-group summary::after{ content:"▸"; color:#9ca3af; font-size:12px; transition:transform .15s; }
+  .ex-group[open] summary::after{ transform:rotate(90deg); }
+  .ex-group summary:hover{ background:#f9fafb; }
+  .ex-count{
+    background:#f3f4f6; color:var(--muted);
+    font-size:11px; font-weight:700;
+    border-radius:999px; padding:2px 8px; margin-right:8px;
+  }
+  .ex-items{ padding:4px 0 10px; display:flex; flex-direction:column; gap:4px; }
+  .ex-item{
+    display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    border:none; background:none; text-align:left;
+    padding:6px 10px; border-radius:8px; cursor:pointer;
+  }
+  .ex-item:hover{ background:#eef8fd; }
+  .ex-item .ex-label{ font-size:13px; font-weight:600; color:var(--ink); }
+  .ex-item .ex-text{ font-size:13px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .ex-item .ex-text .katex{ font-size:1em; color:var(--ink); }
+
+  /* ---------- engine overlay ---------- */
+  #engine-overlay{
+    position:absolute;
+    inset:0;
+    z-index:60;
+    background:rgba(255,255,255,.92);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    border-radius:var(--radius);
+    text-align:center;
+    padding:24px;
+    /* visual veil only — Go stays disabled until ready, but the pad,
+       chips and input remain usable while the engine downloads */
+    pointer-events:none;
+  }
+  #engine-overlay[hidden]{ display:none; }
+  #engine-overlay .big-spinner{
+    width:40px; height:40px;
+    border:4px solid #bfe6f5;
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  #engine-overlay p{ margin:0; font-size:15px; font-weight:600; color:var(--ink); }
+  #engine-overlay small{ color:var(--muted); font-size:13px; }
+
+  /* ---------- output area ---------- */
+  #output{
+    max-width:860px;
+    margin:24px auto 0;
+  }
+  #output:empty{ display:none; }
+  #output > div{ margin-bottom:8px; }
+
+  /* header sequence (problem → label → answer → divider) renders as ONE card:
+     only the last piece of the run carries the drop shadow, so there are no seams */
+  .problem-line{
+    background:#fff;
+    border-radius:12px 12px 0 0;
+    padding:20px 24px 8px;
+    font-size:18px;
+    text-align:left;
+  }
+  .problem-line:last-child{
+    border-radius:12px;
+    padding-bottom:20px;
+    box-shadow:0 12px 24px -8px rgba(9,20,51,.35);
+  }
+  .solution-label{
+    background:#fff;
+    padding:8px 24px 0;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9ca3af;
+  }
+  .problem-line + .solution-label,
+  .solution-label + .answer-line,
+  .answer-line + .steps-divider,
+  .problem-line + .steps-divider{ margin-top:-8px; }
+  .solution-label + .answer-line,
+  .solution-label:last-child{ padding-bottom:24px; }
+  .answer-line{
+    background:#fff;
+    padding:8px 24px 24px;
+    font-size:24px;
+    font-weight:700;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .answer-line:last-child,
+  .solution-label:last-child{
+    border-radius:0 0 12px 12px;
+    box-shadow:0 12px 24px -8px rgba(9,20,51,.35);
+  }
+  .steps-divider{
+    display:flex; align-items:center; gap:12px;
+    background:#fff;
+    padding:8px 24px 20px;
+    border-radius:0 0 12px 12px;
+    box-shadow:0 12px 24px -8px rgba(9,20,51,.35);
+    cursor:pointer;
+  }
+  .steps-divider:hover span{
+    color:var(--accent-dark);
+    border-color:#8ed4ee;
+  }
+  .steps-divider:focus-visible{ outline:none; }
+  .steps-divider:focus-visible span{
+    outline:2px solid #1aa9df;
+    outline-offset:2px;
+  }
+  .steps-divider:first-child{ border-radius:12px; padding-top:20px; }
+  .steps-divider::before,.steps-divider::after{
+    content:"";
+    flex:1;
+    border-top:2px dashed #7ccfee;
+  }
+  .steps-divider span{
+    background:#fff;
+    border:1px solid #bfe6f5;
+    color:var(--accent);
+    font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    border-radius:999px;
+    padding:4px 14px;
+  }
+  .step-card{
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 10px 28px rgba(9,20,51,.28);
+    overflow:hidden;
+  }
+  .step-title{
+    background:var(--cyan-bar);
+    border-left:4px solid #38b6c9;
+    border-bottom:1px solid var(--cyan-edge);
+    padding:14px 24px;
+    font-size:15px;
+    font-weight:600;
+    color:#123a44;
+  }
+  .step-body{
+    padding:16px 24px 20px;
+    font-size:17px;
+    overflow-x:auto;
+  }
+
+  /* ---------- solution-step tree v2 (Symbolab-style) ---------- */
+  .sol-steps{
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 10px 28px rgba(9,20,51,.28);
+    padding:6px 24px 10px;
+    font-size:16px;
+    line-height:1.55;
+  }
+  .step-block{
+    padding:18px 6px;
+    border-top:1px solid #eceef0;
+  }
+  .step-block:first-child{ border-top:none; }
+  .rule-line{
+    color:#777;
+    font-size:14.5px;
+    margin:2px 0 6px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:4px 10px;
+  }
+  .rule-text{
+    font-style:italic;
+    color:#777;
+  }
+  .rule-formula{
+    color:#777;
+  }
+  .rule-line .rule-formula:last-child{ margin-left:auto; }
+  .rule-formula .katex{ font-size:1em; color:#777; }
+  .ident-line{
+    margin:2px 0 4px 14px;
+    color:var(--ink);
+  }
+  .eq-line{
+    font-size:1.15em;
+    color:#20242e;
+    margin:.4em 0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding-bottom:2px;
+  }
+  .eq-line .katex-display{ margin:0; }
+  .substeps{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin:10px 0 10px 14px;
+  }
+  .substep{
+    border:1px solid #e3e6e8;
+    border-radius:10px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .substep-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:#f2f4f5;
+    padding:10px 14px;
+  }
+  .substep-title{
+    color:#123a5e;
+    font-weight:600;
+    font-size:15.5px;
+    min-width:0;
+    overflow-x:auto;
+  }
+  .hide-steps-btn{
+    border:none;
+    background:transparent;
+    color:#0b6e63;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    padding:2px 4px;
+    white-space:nowrap;
+    flex:none;
+    font-family:inherit;
+  }
+  .hide-steps-btn::after{
+    content:"⊖";
+    margin-left:6px;
+    font-size:13px;
+    line-height:1;
+  }
+  .hide-steps-btn[aria-expanded="false"]::after{ content:"⊕"; }
+  .hide-steps-btn:hover{ text-decoration:underline; }
+  .substep-body{
+    padding:12px 16px 14px;
+  }
+  .substep-body[hidden]{ display:none; }
+  .substep-body .eq-line{ font-size:1.05em; }
+  .substep-body > .substeps{ margin-left:8px; }
+  .verify-card{
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    border-left:4px solid #22c55e;
+    border-radius:12px;
+    padding:16px 24px;
+    font-size:15px;
+    color:#14532d;
+    box-shadow:0 10px 28px rgba(9,20,51,.28);
+  }
+  .error-card{
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    border-left:4px solid #ef4444;
+    border-radius:12px;
+    padding:16px 24px;
+    font-size:15px;
+    color:#7f1d1d;
+    box-shadow:0 10px 28px rgba(9,20,51,.28);
+  }
+
+  /* ---------- detailed hierarchical result cards ---------- */
+  #output .result{
+    background:#fff;
+    border:1px solid rgba(255,255,255,.72);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 18px 48px rgba(9,20,51,.42);
+  }
+  #output .result-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:20px;
+    padding:24px;
+    background:linear-gradient(135deg,#fff 52%,#eaf8fd);
+  }
+  #output .eyebrow{
+    color:#107ea9;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  #output .result-head h2{
+    margin:10px 0 0;
+    color:#172238;
+    font:700 clamp(25px,4vw,40px)/1.2 Georgia,"Times New Roman",serif;
+  }
+  #output .verified{
+    flex:0 0 auto;
+    max-width:290px;
+    border:1px solid #aae4c6;
+    border-radius:999px;
+    background:#effcf5;
+    color:#11653a;
+    padding:8px 12px;
+    font-size:11px;
+    font-weight:700;
+  }
+  #output .result > .problem-line{
+    margin:0;
+    border-radius:0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    box-shadow:none;
+    background:#f8fafc;
+    padding:13px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  #output .result > .problem-line > span:first-child{
+    color:#6b7280;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+  }
+  #output .controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:15px 24px 3px;
+  }
+  #output .controls > span{
+    margin-left:auto;
+    color:#6b7280;
+    font-size:12px;
+  }
+  #output .ghost{
+    border:1px solid #d9e1e7;
+    border-radius:9px;
+    background:#fff;
+    color:#23314d;
+    padding:7px 11px;
+    font-size:12px;
+    cursor:pointer;
+  }
+  #output .ghost:hover{ background:#eef8fd; border-color:#8ed4ee; }
+  #output .steps{ padding:8px 24px 24px; }
+  #output details.step{
+    margin-top:11px;
+    border:1px solid #dce3e8;
+    border-radius:12px;
+    background:#fff;
+    overflow:hidden;
+  }
+  #output details.step > summary{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:15px 16px;
+    cursor:pointer;
+    list-style:none;
+  }
+  #output details.step > summary::-webkit-details-marker{ display:none; }
+  #output .step-no{
+    width:31px;
+    height:31px;
+    flex:0 0 auto;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:#1b4b91;
+    color:#fff;
+    font-size:10px;
+    font-weight:800;
+  }
+  #output details.step > summary b{
+    display:block;
+    color:#172238;
+    font:700 16px/1.25 Georgia,"Times New Roman",serif;
+  }
+  #output details.step > summary small{
+    display:block;
+    margin-top:3px;
+    color:#6b7280;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  #output details.step > .step-body{
+    padding:16px 16px 16px 60px;
+    border-top:1px solid #edf0f2;
+    background:#fbfdfe;
+    font-size:14px;
+  }
+  #output details.step > .step-body > p{
+    margin:0 0 13px;
+    color:#536171;
+    line-height:1.6;
+  }
+  #output details.step details.step{
+    margin-left:8px;
+    box-shadow:none;
+  }
+  #output details.step.depth-2 .step-no,
+  #output details.step.depth-3 .step-no{ background:#5b7ba9; }
+  #output .equation{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    gap:12px;
+    align-items:center;
+  }
+  #output .equation.single{ grid-template-columns:1fr; }
+  #output .equation > div{
+    min-height:62px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:auto;
+    border:1px solid #e0e6ea;
+    border-radius:10px;
+    background:#fff;
+    padding:12px;
+  }
+  #output .equation label{
+    margin-bottom:6px;
+    color:#8b96a3;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  #output .equation .arrow{ color:#159dcc; font-size:20px; }
+  #output .certificate{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:4px 16px;
+    padding:17px 24px;
+    border-top:1px solid #cfeaf3;
+    background:#eaf8fd;
+    color:#0d6e92;
+    font-size:12px;
+  }
+  #output .certificate small{ grid-column:2; color:#5a7180; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:920px){
+    body{ padding:20px 8px 48px; }
+    .card{ width:95vw; padding:16px; }
+    .pad-grid{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .pad-grid.greek{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .pad-grid.trig{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .pad-grid.calc{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .pad-grid.matrix{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #go-btn{ padding:0 18px; }
+    #output .result-head{ flex-direction:column; }
+    #output .verified{ max-width:100%; }
+    #output .result > .problem-line{ display:block; }
+    #output .result > .problem-line > span:first-child{ display:block; margin-bottom:7px; }
+    #output .controls{ flex-wrap:wrap; }
+    #output .controls > span{ width:100%; margin:4px 0 0; }
+    #output .steps{ padding:8px 12px 18px; }
+    #output details.step > .step-body{ padding:13px; }
+    #output .equation{ grid-template-columns:1fr; }
+    #output .equation .arrow{ transform:rotate(90deg); justify-self:center; }
+  }
+  /* overlay panels are portaled to <body> by JS at every viewport size and
+     laid out with position:fixed from the trigger button's rect, so they can
+     never be cropped by the card (overflow:hidden) or the viewport */
+  .dropdown.portal-open, .examples-panel.portal-open{
+    position:fixed;
+    right:auto;
+    bottom:auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    z-index:1000;
+  }
+
+  /* ---------- language switcher ---------- */
+  #lang-switcher{
+    position:absolute;
+    top:16px;
+    right:24px;
+    z-index:200;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13.5px;
+  }
+  #lang-switcher a{
+    color:#cfe6fb;
+    opacity:.7;
+    text-decoration:none;
+    cursor:pointer;
+  }
+  #lang-switcher a:hover{ opacity:1; text-decoration:underline; }
+  #lang-switcher a.active{
+    opacity:1;
+    font-weight:700;
+    text-decoration:underline;
+    color:#fff;
+  }
+  #lang-switcher .lang-divider{
+    width:1px;
+    height:13px;
+    background:rgba(207,230,251,.45);
+  }
+  html[lang="ja"] #mf-preview:empty::before{ content:"ライブプレビュー"; }
+  @media (max-width:640px){
+    #lang-switcher{
+      top:max(10px, env(safe-area-inset-top, 0px));
+      right:max(12px, env(safe-area-inset-right, 0px));
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav id="lang-switcher" aria-label="Language / 言語">
+  <a href="#" id="lang-en" role="link" lang="en" hreflang="en" class="active" aria-current="true">English</a>
+  <span class="lang-divider" aria-hidden="true"></span>
+  <a href="#" id="lang-ja" role="link" lang="ja" hreflang="ja">日本語</a>
+</nav>
+
+<h1 class="brand-title"><img class="brand-q" src="data:image/png;base64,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" alt=""><span>OQORO</span><span class="brand-solve">Solve</span></h1>
+
+<div class="card" id="main-card">
+
+  <!-- tab strip -->
+  <div class="tabs" role="tablist" id="tab-strip">
+    <button class="tab active" data-tab="basic" role="tab">Basic</button>
+    <button class="tab" data-tab="greek" role="tab">&alpha;&beta;&gamma;</button>
+    <button class="tab" data-tab="greek-up" role="tab">AB&Gamma;</button>
+    <button class="tab" data-tab="trig" role="tab">sin cos</button>
+    <button class="tab" data-tab="rel" role="tab">&ge;&divide;&rarr;</button>
+    <button class="tab" data-tab="calc2" role="tab">x<sup>&#9633;</sup>&#8711;</button>
+    <button class="tab" data-tab="calc" role="tab">&sum;&int;&prod;</button>
+    <button class="tab" data-tab="matrix" role="tab">&#9622;</button>
+    <button class="tab" data-tab="chem" role="tab">H&#8322;O</button>
+    <button class="tab" data-tab="sci" role="tab">&#129518;</button>
+  </div>
+
+  <!-- pad panes -->
+  <div id="pad-panes"></div>
+
+  <!-- mode chips -->
+  <div class="chips" id="chip-row">
+    <button class="chip active" data-mode="auto" data-i18n="chip.auto">Auto</button>
+    <button class="chip" data-mode="simplify" data-i18n="chip.simplify">Simplify</button>
+    <button class="chip" data-mode="solve" data-i18n="chip.solve">Solve for x</button>
+    <button class="chip" data-mode="derivative" data-i18n="chip.derivative">Derivative</button>
+    <button class="chip" data-mode="integral" data-i18n="chip.integral">Integral</button>
+    <button class="chip" data-mode="limit" data-i18n="chip.limit">Limit</button>
+    <button class="chip" data-mode="tangent-line" data-i18n="chip.tangent-line">Tangent</button>
+    <button class="chip" id="see-all-btn">See All <span class="caret">&#9662;</span></button>
+
+    <div class="dropdown" id="see-all-panel" hidden>
+      <p class="dropdown-title" data-i18n="allOps">All operations</p>
+      <div id="see-all-grid"></div>
+    </div>
+  </div>
+
+  <!-- slim live preview (fallback mode only) -->
+  <div id="mf-preview" hidden></div>
+
+  <!-- MathLive is the visible editor; #mf carries normalized plain input. -->
+  <div class="input-row">
+    <math-field id="mf-live"></math-field>
+    <input id="mf" type="hidden" autocomplete="off" spellcheck="false">
+    <button id="go-btn" disabled data-i18n="go">Go</button>
+  </div>
+  <div class="go-note" id="go-note"><span class="spinner"></span><span data-i18n="waitNote">Loading the calculation engine&hellip;</span></div>
+  <input type="hidden" id="mode" value="auto">
+  <div id="detected"></div>
+
+  <!-- examples -->
+  <div class="examples-row">
+    <span class="try-label" data-i18n="tryLabel">Try</span>
+    <span id="example-chips" style="display:contents"></span>
+    <button class="more-ex-btn" id="more-examples-btn">More &#9662;</button>
+
+    <div class="examples-panel" id="examples-panel" hidden>
+      <p class="dropdown-title" data-i18n="exLibrary">Example library</p>
+      <div id="examples-tree"></div>
+    </div>
+  </div>
+
+  <!-- engine overlay -->
+  <div id="engine-overlay">
+    <div class="big-spinner"></div>
+    <p data-i18n="loading">Loading calculation engine&hellip;</p>
+    <small data-i18n="loadingSub">Preparing exact symbolic mathematics.</small>
+  </div>
+
+</div>
+
+<!-- detailed solution output -->
+<div id="output"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   * QOQORO UI — page-level behavior.
+   * Contract touchpoints: #mf, #mode (+input events), #go-btn,
+   * #detected, #output, #engine-overlay, window.__engineReady,
+   * window.renderMath.
+   *
+   * v2: the visible input is a MathLive <math-field> (#mf-live).
+   * A JS bridge translates its LaTeX to the engine's plain-text
+   * syntax and writes it into the hidden #mf (the contract
+   * carrier) with an input event on every change. If the MathLive
+   * CDN fails, the page falls back to the plain-text #mf input
+   * with a slim live KaTeX preview line above it.
+   * ============================================================ */
+
+  const mf = document.getElementById('mf');
+  const mfLive = document.getElementById('mf-live');
+  const mfPreview = document.getElementById('mf-preview');
+  const modeEl = document.getElementById('mode');
+  const goBtn = document.getElementById('go-btn');
+  const goNote = document.getElementById('go-note');
+  const overlay = document.getElementById('engine-overlay');
+  const detected = document.getElementById('detected');
+  const output = document.getElementById('output');
+  const seeAllBtn = document.getElementById('see-all-btn');
+  const seeAllPanel = document.getElementById('see-all-panel');
+  const seeAllGrid = document.getElementById('see-all-grid');
+  const exampleChips = document.getElementById('example-chips');
+  const moreExamplesBtn = document.getElementById('more-examples-btn');
+  const examplesPanel = document.getElementById('examples-panel');
+  const examplesTree = document.getElementById('examples-tree');
+  const padPanes = document.getElementById('pad-panes');
+  let routedIntegralPresentation = null;
+
+  /* ============================================================
+   * i18n — English / 日本語
+   * Static UI: UI dictionary + data-i18n attributes (+ re-render of
+   * JS-built lists). Dynamic engine output: MutationObservers on
+   * #output / #detected keep an English snapshot (exactly as
+   * injected) and apply a text-layer Japanese translation that only
+   * touches .rule-text, .steps-divider span, .solution-label,
+   * .hide-steps-btn, .verify-card text and the #detected badge —
+   * never .rule-formula/.eq-line/.ident-line/.substep-title/.katex.
+   * ============================================================ */
+  const LANG_KEY = 'qoqoro-lang';
+  function detectInitialLang() {
+    try {
+      const v = localStorage.getItem(LANG_KEY);
+      if (v === 'ja' || v === 'en') return v;
+    } catch (_) {}
+    const langs = navigator.languages || [navigator.language];
+    for (let i = 0; i < langs.length; i++) {
+      if (langs[i] && String(langs[i]).toLowerCase().startsWith('ja')) return 'ja';
+    }
+    return 'en';
+  }
+  let currentLang = detectInitialLang();
+
+  const UI = {
+    go: { en: 'Go', ja: '計算' },
+    'chip.auto': { en: 'Auto', ja: '自動' },
+    'chip.simplify': { en: 'Simplify', ja: '簡約' },
+    'chip.solve': { en: 'Solve for x', ja: 'xについて解く' },
+    'chip.derivative': { en: 'Derivative', ja: '微分' },
+    'chip.integral': { en: 'Integral', ja: '積分' },
+    'chip.limit': { en: 'Limit', ja: '極限' },
+    'chip.tangent-line': { en: 'Tangent', ja: '接線' },
+    seeAll: { en: 'See All', ja: 'すべて見る' },
+    allOps: { en: 'All operations', ja: 'すべての操作' },
+    tryLabel: { en: 'Try', ja: '例' },
+    more: { en: 'More', ja: 'もっと見る' },
+    exLibrary: { en: 'Example library', ja: '例題ライブラリ' },
+    waitNote: { en: 'Loading the calculation engine…', ja: '計算エンジンを読み込み中…' },
+    loading: { en: 'Loading calculation engine…', ja: '計算エンジンを読み込み中…' },
+    loadingSub: { en: 'Preparing exact symbolic mathematics.', ja: '厳密な記号計算を準備しています。' },
+    placeholder: { en: 'Enter a problem', ja: '問題を入力' },
+    placeholderFallback: { en: 'Enter a problem  e.g. int_0^pi sin(x) dx', ja: '問題を入力  例: int_0^pi sin(x) dx' },
+    comingSoon: { en: 'Coming soon — the Basic, Greek, Trig and Calculus pads are ready now.', ja: '準備中 — 基本・ギリシャ文字・三角関数・微積分パッドは利用可能です。' },
+    'note.rel': { en: 'Relations, arrows and logic symbols', ja: '関係・矢印・論理記号' },
+    'note.chem': { en: 'Chemistry notation', ja: '化学記法' },
+    'note.sci': { en: 'Scientific constants and units', ja: '科学定数と単位' },
+    hideSteps: { en: 'Hide Steps', ja: '手順を隠す' },
+    showSteps: { en: 'Show Steps', ja: '手順を表示' },
+    stepsShown: { en: 'SOLUTION STEPS', ja: '解答の手順' },
+    stepsHidden: { en: 'SHOW STEPS', ja: '手順を表示' },
+  };
+  function S(key) {
+    const e = UI[key];
+    return e ? (currentLang === 'ja' ? e.ja : e.en) : key;
+  }
+
+  const MODE_LABELS_JA = {
+    'auto': '自動判定', 'simplify': '簡約', 'derivative': '微分', 'integral': '積分',
+    'solve': 'xについて解く', 'limit': '極限', 'second-derivative': '2階微分',
+    'partial': '偏微分', 'gradient': '勾配', 'critical-points': '臨界点',
+    'tangent-line': '接線', 'taylor': 'テイラー', 'maclaurin': 'マクローリン',
+    'laplace': 'ラプラス', 'inverse-laplace': '逆ラプラス',
+    'definite-integral': '定積分', 'multiple-integral': '重積分',
+    'laplace-ode': 'ODE（ラプラス）', 'implicit': '陰関数微分',
+    'divergence': '発散', 'curl': '回転', 'laplacian': 'ラプラシアン',
+    'matrix-det': '行列式', 'matrix-inv': '逆行列', 'matrix-transpose': '転置',
+    'matrix-rank': '階数', 'matrix-eigen': '固有値', 'sums': '和・総和',
+  };
+  const GROUP_TITLE_JA = { 'Vector Calculus': 'ベクトル解析', 'Matrices': '行列' };
+  function modeLabel(name) {
+    if (currentLang === 'ja') return MODE_LABELS_JA[name] || MODE_LABELS[name] || name;
+    return MODE_LABELS[name] || name;
+  }
+  function groupLabel(title) {
+    return currentLang === 'ja' ? (GROUP_TITLE_JA[title] || title) : title;
+  }
+
+  const EX_LABEL_JA = {
+    'auto-detect double integral': '二重積分の自動判定',
+    'simplify conjugates': '共役な式の簡約',
+    'differentiate a product': '積の微分',
+    'integrate exactly': '定積分の計算',
+    'solve a quadratic': '二次方程式を解く',
+    'evaluate a limit': '極限の計算',
+    'gradient at a point': '点における勾配',
+    'matrix multiply': '行列の積',
+    'combine like terms': '同類項をまとめる',
+    'difference of squares': '平方の差',
+    'expand shifted conjugates': '共役な式の展開',
+    'product rule': '積の微分法則',
+    'quotient rule': '商の微分法則',
+    'chain rule': '連鎖律',
+    'indefinite integral': '不定積分',
+    'definite integral': '定積分',
+    'multiple integral': '重積分',
+    'linear equation': '一次方程式',
+    'factorable quadratic': '因数分解できる二次方程式',
+    'irrational roots': '無理数の解',
+    'removable singularity': '除去可能な特異点',
+    'trigonometric limit': '三角関数の極限',
+    'infinite limit': '無限大での極限',
+    'polynomial curvature': '多項式の曲率',
+    'trigonometric curvature': '三角関数の曲率',
+    'partial with respect to x': 'xについての偏微分',
+    'partial with respect to y': 'yについての偏微分',
+    'three-variable gradient': '3変数の勾配',
+    'cubic critical points': '三次関数の臨界点',
+    'quadratic minimum': '二次関数の最小値',
+    'polynomial at x = 0': 'x = 0 における多項式',
+    'sine at x = 0': 'x = 0 における sin',
+    'sine about zero': '0 のまわりの sin',
+    'exponential about zero': '0 のまわりの指数関数',
+    'cosine series': 'コサイン級数',
+    'logarithm series': '対数級数',
+    'exponential transform': '指数関数の変換',
+    'trigonometric power': '三角関数のべき',
+    'shifted reciprocal': 'シフトした逆数',
+    'quadratic denominator': '二次の分母',
+    'area under sine': 'サイン曲線の下の面積',
+    'improper integral': '広義積分',
+    'iterated integral': '累次積分',
+    'trigonometric region': '三角関数の領域',
+    'laplacian of f(x,y)': 'f(x,y) のラプラシアン',
+    'divergence of F': 'F の発散',
+    'curl of F': 'F の回転',
+    '2×2 determinant': '2×2 行列式',
+    '2×2 inverse': '2×2 逆行列',
+    'transpose of a matrix': '行列の転置',
+    'rank of a 2×3 matrix': '2×3 行列の階数',
+    '2×2 eigenvalues': '2×2 固有値',
+    'simple harmonic IVP': '単振動の初期値問題',
+    'damped IVP': '減衰の初期値問題',
+    'sum of the first 10 integers': '1から10までの和',
+    'sum of squares up to 5': '5までの平方和',
+    'geometric sum of powers of 2': '2のべきの等比級数和',
+  };
+  function exLabel(example) {
+    return currentLang === 'ja' ? (EX_LABEL_JA[example.label] || example.label) : example.label;
+  }
+
+  /* ---- dynamic (engine output) phrase dictionary ----
+   * Longest-match-first; a match at the start keeps the remainder
+   * (parameterized tails such as ":", numbers and formulas). */
+  const RULE_PHRASES = [
+    ['Apply Integration By Parts twice and solve for the integral:', '部分積分を2回適用して積分について解く:'],
+    ['Apply the linearity of the inverse Laplace transform:', '逆ラプラス変換の線形性を適用:'],
+    ['Apply the linearity of the Laplace transform:', 'ラプラス変換の線形性を適用:'],
+    ['Apply the formula for the sum of the first n integers:', '1からnまでの整数の和の公式を適用:'],
+    ['The sum of a constant is the constant times the number of terms:', '定数の和は 定数×項数:'],
+    ['Apply the formula for the sum of squares:', '平方和の公式を適用:'],
+    ['Apply the formula for the sum of cubes:', '立方和の公式を適用:'],
+    ['Apply the geometric series formula:', '等比級数の公式を適用:'],
+    ['Apply the linearity of sums:', '和の線形性を適用:'],
+    ['Evaluate each term and add:', '各項を評価して足す:'],
+    ['Apply Gaussian elimination to row-reduce the matrix:', 'ガウス消去法で行簡約する:'],
+    ['Apply Gauss–Jordan elimination on [A|I]:', '[A|I] にガウス・ジョルダン消去を適用:'],
+    ['The left half is now I, so the right half is A⁻¹:', '左半分が I になったので、右半分が A⁻¹:'],
+    ['The determinant of a 1×1 matrix is its only entry', '1×1行列の行列式はその唯一の成分'],
+    ['The eigenvalue of a 1×1 matrix is its only entry', '1×1行列の固有値はその唯一の成分'],
+    ['The inverse of a 1×1 matrix is the reciprocal:', '1×1行列の逆行列はその逆数:'],
+    ['The rank is the number of nonzero rows:', '階数は非零行の個数:'],
+    ['Apply the 2×2 determinant formula:', '2×2行列式の公式を適用:'],
+    ['Apply the 2×2 inverse formula:', '2×2逆行列の公式を適用:'],
+    ['Compute the characteristic polynomial:', '特性多項式を計算:'],
+    ['Expand along the first row:', '第一行で余因子展開:'],
+    ['Apply the Product Rule:', '積の微分法則を適用:'],
+    ['Apply the Quotient Rule:', '商の微分法則を適用:'],
+    ['Apply the Chain Rule:', '連鎖律を適用:'],
+    ['Apply the Power Rule:', 'べき乗則を適用:'],
+    ['Apply the general power rule:', '一般べき乗則を適用:'],
+    ['Apply the exponential rule:', '指数関数の微分則を適用:'],
+    ["Apply L'Hôpital's Rule:", 'ロピタルの定理を適用:'],
+    ["Apply L'Hôpital's rule:", 'ロピタルの定理を適用:'],
+    ['Apply Integration By Parts twice', '部分積分を2回適用'],
+    ['Apply Integration By Parts:', '部分積分を適用:'],
+    ['Apply the common derivative:', '既知の微分を適用:'],
+    ['Apply the standard integral:', '基本の積分を適用:'],
+    ['Apply the standard limit:', '基本の極限を適用:'],
+    ['Use the power-reduction formula:', '次数下げの公式（半角公式）を使う:'],
+    ['Use a power-reduction identity:', '半角公式を使う:'],
+    ['Apply the first shifting theorem:', '第一推移定理を適用:'],
+    ['Apply the t-multiplication rule:', 't倍の定理を適用:'],
+    ['Apply the table entry:', '変換表の項目を適用:'],
+    ['Apply the quadratic formula:', '解の公式を適用:'],
+    ['Decompose into partial fractions:', '部分分数に分解:'],
+    ['Solve for the unknown coefficients', '未知係数を求める'],
+    ['Take the Laplace transform of both sides', '両辺をラプラス変換する'],
+    ['Apply the linearity of the transform:', '変換の線形性を適用:'],
+    ['Invert the transform term by term', '項ごとに逆変換する'],
+    ['Substitute the initial conditions', '初期条件を代入する'],
+    ['Transform the right-hand side', '右辺を変換する'],
+    ['Complete the square', '平方完成する'],
+    ['Match the numerator to the shifted denominator', '分子をシフトした分母の形に合わせる'],
+    ['Solve for Y(s)', 'Y(s) について解く'],
+    ['Solve for I:', 'I について解く:'],
+    ['Take the constant out:', '定数をくくり出す:'],
+    ['Differentiate term by term', '項ごとに微分する'],
+    ['Integrate term by term:', '項ごとに積分する:'],
+    ['The derivative of a constant is 0', '定数の微分は 0'],
+    ['Derivative of the outer function', '外側の関数の微分'],
+    ['Derivative of the inner function', '内側の関数の微分'],
+    ['Derivative of the numerator', '分子の微分'],
+    ['Derivative of the denominator', '分母の微分'],
+    ['The integral of a constant:', '定数の積分:'],
+    ['Evaluate at the bounds:', '上下限を代入して評価:'],
+    ['Substitute back', 'u を元に戻す'],
+    ['Substitute after cancelling', '約分してから代入する'],
+    ["Substitute after L'Hôpital", 'ロピタル適用後に代入する'],
+    ['Substitute:', '置換:'],
+    ['Substitute', '置き換える'],
+    ['Squaring a square root cancels:', '平方根の二乗は相殺される:'],
+    ['Simplify the root:', '根号を簡約する:'],
+    ['Take the root of the perfect square:', '平方数の平方根をとる:'],
+    ['Factor out the perfect square:', '平方因子をくくり出す:'],
+    ['Multiply the numbers:', '数どうしを掛ける:'],
+    ['Multiply the expressions:', '式どうしを掛ける:'],
+    ['Add the corresponding entries:', '対応する成分を足す:'],
+    ['Subtract the corresponding entries:', '対応する成分を引く:'],
+    ['Add/Subtract the numbers:', '数を加減する:'],
+    ['Add the numbers:', '数を足す:'],
+    ['Add the roots:', '根を足す:'],
+    ['Subtract the numbers:', '数を引く:'],
+    ['Collect like terms:', '同類項をまとめる:'],
+    ['Apply Difference of Two Squares Formula:', '平方の差の公式を適用:'],
+    ['Apply Difference of Two Squares Formula', '平方の差の公式を適用'],
+    ['Expand using FOIL:', 'FOILで展開する:'],
+    ['Compute the first derivative', '一階微分を計算する'],
+    ['Compute the second derivative', '二階微分を計算する'],
+    ['Compute the derivative', '微分を計算する'],
+    ['Evaluate f and f\' at the point', 'その点で f と f\' を評価する'],
+    ['Evaluate the gradient at the point', 'その点で勾配を評価する'],
+    ['Search for sign changes of f\' numerically', 'f\' の符号変化を数値的に探索する'],
+    ['Point-slope form', '点と傾きの形'],
+    ['Critical points', '臨界点'],
+    ['Move every term to one side', 'すべての項を片側に移す'],
+    ['Take the square root (both signs)', '平方根をとる（両符号）'],
+    ['Direct substitution', '直接代入'],
+    ['Divide by the highest power; compare degrees', '最高次のべきで割って次数を比較する'],
+    ['A constant divided by an unbounded quantity tends to 0', '定数を無限に大きくなる量で割ると 0 に近づく'],
+    ['Numerical estimate at a very large x', '非常に大きな x での数値推定'],
+    ['Standard limit: (1 + a/x)^(bx) → e^(ab)', '基本の極限: (1 + a/x)^(bx) → e^(ab)'],
+    ['Both sides tend to ', '両辺とも近づく: '],
+    ['From the left the quotient tends to ', '左からの商は近づく: '],
+    ['From the right the quotient tends to ', '右からの商は近づく: '],
+    ['Evaluate the square:', '平方を評価する:'],
+    ['Assemble the Taylor polynomial', 'テイラー多項式を組み立てる'],
+    ['Differentiate F(x, y) = 0 with respect to x and y', 'F(x, y) = 0 を x と y で微分する'],
+    ['Implicit differentiation: dy/dx = −F_x/F_y', '陰関数微分: dy/dx = −F_x/F_y'],
+    ['Implicit differentiation', '陰関数微分'],
+    ['The Laplacian is the sum of the second partial derivatives:', 'ラプラシアンは二階偏微分の和:'],
+    ['The divergence is the sum of the partials of the components:', '発散は各成分の偏微分の和:'],
+    ['The curl is the cross product of ∇ with F:', '回転は ∇ と F の外積:'],
+    ['The 2D curl is the scalar:', '2次元の回転はスカラー:'],
+    ['Swap the rows and columns:', '行と列を入れ替える:'],
+    ['Multiply each row by each column:', '各行と各列を掛ける:'],
+    ['Multiply every entry by the scalar:', 'すべての成分にスカラーを掛ける:'],
+    ['Linear equation: isolate ', '一次方程式: 分離する '],
+    ['Factor out ', 'くくり出す '],
+    ['Found root ', '解を発見: '],
+    ['Second-derivative test at ', '二階微分判定（点 '],
+    ['Terms of the form ', '次の形の項: '],
+    ['Exponential growth/decay', '指数関数的増加・減衰'],
+    ['Fundamental Theorem of Calculus', '微積分学の基本定理'],
+    ['Gaussian elimination', 'ガウス消去法'],
+    ['Tangent line', '接線'],
+    ['Taylor series', 'テイラー級数'],
+    ['Maclaurin series', 'マクローリン級数'],
+    ['Laplace transform', 'ラプラス変換'],
+    ['Inverse Laplace', '逆ラプラス変換'],
+    ['Definite integral', '定積分'],
+    ['Multiple integral', '重積分'],
+    ['ODE via Laplace', 'ODE（ラプラス変換）'],
+    ['Mixed partial', '混合偏微分'],
+    ['Partial derivative', '偏微分'],
+    ['Derivative number ', '微分 #'],
+    ['The expression is already simplified', 'これ以上簡約できません'],
+    ['Simplify', '簡約'],
+    ['SOLUTION STEPS', '解答の手順'],
+    ['SHOW STEPS', '手順を表示'],
+    ['Solution steps', '解答の手順'],
+    ['Hide Steps', '手順を隠す'],
+    ['Show Steps', '手順を表示'],
+    ['Verify Result', '結果の検証'],
+    ['Solution', '解答'],
+    ['✓ verified', '✓ 検証済み'],
+    ['Interpreted as', '解釈:'],
+    /* ---- equation solving (discriminant, zero-product, balance steps) ---- */
+    ['Since the discriminant is positive, the equation has two distinct real roots:', '判別式が正なので、2つの異なる実数解があります:'],
+    ['Since the discriminant is zero, the equation has one repeated root:', '判別式が0なので重解は1つ:'],
+    ['Since the discriminant is negative, the equation has two complex conjugate roots:', '判別式が負なので、複素共役な2つの解があります:'],
+    ['Compute each root separately', '各解を別々に計算する'],
+    ['Divide each term by the denominator', '各項を分母で割る'],
+    ['Split into real and imaginary parts', '実部と虚部に分ける'],
+    ['If a product of factors is zero, at least one of the factors must be zero:', '因数の積が0なら、少なくとも1つの因数が0です:'],
+    ['Compute the discriminant:', '判別式を計算:'],
+    ['Two real solutions', '2つの実数解'],
+    ['Add the numbers', '数を足す'],
+    ['Divide the numbers', '数を割る'],
+    ['Solve the linear equation:', '一次方程式を解く:'],
+    ['Move the variable terms to one side:', '変数の項を片側に移す:'],
+    ['Combine like terms:', '同類項をまとめる:'],
+    ['Take the square root of both sides', '両辺の平方根をとる'],
+    ['All roots check out', 'すべての解が成り立つ'],
+    ['The root checks out', '解が成り立つ'],
+    /* ---- factorization narrative (v13) ---- */
+    ['Factor using the difference of squares:', '平方の差で因数分解:'],
+    ['The sum of squares does not factor over the reals:', '平方和は実数の範囲では因数分解できません:'],
+    ['This is a perfect square:', 'これは完全平方式です:'],
+    ['Factor the quadratic:', '二次式を因数分解:'],
+    ['Try possible rational roots:', '有理数解の候補を試す:'],
+    ['Cancel the common factor', '共通因数を約分:'],
+    ['Factor out the greatest common factor:', '最大公約数をくくり出す:'],
+    ['Factor out the leading coefficient first:', '先に最高次の係数をくくり出す:'],
+    ['Factor the numerator:', '分子を因数分解:'],
+    ['Factor the denominator:', '分母を因数分解:'],
+    /* ---- limits / evaluation narrative ---- */
+    ['From the trig table:', '三角関数の表から:'],
+    ['Evaluate the function:', '関数値を評価:'],
+    ['Zero divided by a nonzero number is zero:', '0を非零の数で割ると0:'],
+    ['Divide the numbers:', '数どうしを割る:'],
+    ['Subtract the numbers', '数を引く'],
+  ].sort((a, b) => b[0].length - a[0].length);
+
+  const RULE_REGEXES = [
+    [/^Raise (.*?) to the power of (.*?):?$/, m => m[1] + ' を ' + m[2] + ' 乗する:'],
+    [/^Integrate the inner integral first \(with respect to (.*?)\)$/, m => 'まず内側の積分を ' + m[1] + ' について計算する'],
+    [/^Now integrate with respect to (.*?)$/, m => m[1] + ' について積分する'],
+    [/^Partial derivative with respect to (\S+) \(treat the other variables as constants\)$/, m => m[1] + ' についての偏微分（他の変数は定数として扱う）'],
+    /* ---- balance micro-steps (parameterized) ---- */
+    [/^[Ss]ubtract (.*?) from both sides:$/, m => '両辺から ' + m[1] + ' を引く:'],
+    [/^[Aa]dd (.*?) to both sides:$/, m => '両辺に ' + m[1] + ' を足す:'],
+    [/^Divide both sides by (.*?):$/, m => '両辺を ' + m[1] + ' で割る:'],
+    [/^Find two numbers whose product is (.*?) and whose sum is (.*?):$/, m => '積が ' + m[1] + ' で和が ' + m[2] + ' になる2つの数を見つける:'],
+    [/^The function is continuous at (.*?), so plug in (.*?):$/, m => '関数は ' + m[1] + ' で連続なので ' + m[2] + ' を代入:'],
+    [/^Degrees: numerator (.*?), denominator (.*?) → the denominator grows faster, so the limit is 0$/, m => '次数: 分子 ' + m[1] + '、分母 ' + m[2] + ' → 分母のほうが速く増大するので極限は 0'],
+    [/^Degrees: numerator (.*?), denominator (.*?) → ratio of leading coefficients: (.*?)$/, m => '次数: 分子 ' + m[1] + '、分母 ' + m[2] + ' → 最高次の係数の比: ' + m[3]],
+    [/^Degrees: numerator (.*?), denominator (.*?) → the numerator grows faster, so the limit is infinite$/, m => '次数: 分子 ' + m[1] + '、分母 ' + m[2] + ' → 分子のほうが速く増大するので極限は無限大'],
+  ];
+
+  function translatePhrase(text) {
+    if (!text) return text;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
+    const core = m[2];
+    if (!core) return text;
+    for (let i = 0; i < RULE_REGEXES.length; i++) {
+      const mm = RULE_REGEXES[i][0].exec(core);
+      if (mm) return m[1] + RULE_REGEXES[i][1](mm) + m[3];
+    }
+    for (let i = 0; i < RULE_PHRASES.length; i++) {
+      if (core.startsWith(RULE_PHRASES[i][0])) {
+        return m[1] + RULE_PHRASES[i][1] + core.slice(RULE_PHRASES[i][0].length) + m[3];
+      }
+    }
+    return text;
+  }
+
+  /* ---- #detected badge translation ---- */
+  const BADGE_LABEL_JA = {
+    'Simplify': '簡約', 'Derivative': '微分', 'Partial derivative': '偏微分',
+    'Mixed partial': '混合偏微分', 'Integral': '積分', 'Definite integral': '定積分',
+    'Multiple integral': '重積分', 'Limit': '極限', 'Taylor series': 'テイラー級数',
+    'Maclaurin series': 'マクローリン級数', 'Laplace transform': 'ラプラス変換',
+    'Inverse Laplace': '逆ラプラス変換', 'Solve': '方程式を解く',
+    'Tangent line': '接線', 'Critical points': '臨界点', 'Gradient': '勾配',
+    'Implicit differentiation': '陰関数微分', 'ODE via Laplace': 'ODE（ラプラス変換）',
+    'laplacian': 'ラプラシアン', 'divergence': '発散', 'curl': '回転',
+    'matrix-det': '行列式', 'matrix-inv': '逆行列', 'matrix-transpose': '転置',
+    'matrix-rank': '階数', 'matrix-eigen': '固有値', 'matrix arithmetic': '行列演算',
+  };
+  function badgeLabelJa(label) {
+    const om = /^Derivative \(order (\d+)\)$/.exec(label);
+    if (om) return '微分（' + om[1] + '階）';
+    return BADGE_LABEL_JA[label] || label;
+  }
+  const BADGE_DETAIL_PAIRS = [
+    ['Interpreted as', '解釈:'],
+    [' (from your command)', '（コマンド指定）'],
+    ['double integral of ', '二重積分: '],
+    ['eigenvalues of ', '固有値: '],
+    ['transpose of ', '転置: '],
+    ['inverse of ', '逆行列: '],
+    ['rank of ', '階数: '],
+    ['det of ', '行列式: '],
+    [' order ', ' 次 '],
+    [' at ', '、点 '],
+  ];
+  function translateBadgeText(text) {
+    let s = text;
+    for (let i = 0; i < BADGE_DETAIL_PAIRS.length; i++) {
+      if (s.indexOf(BADGE_DETAIL_PAIRS[i][0]) >= 0) {
+        s = s.split(BADGE_DETAIL_PAIRS[i][0]).join(BADGE_DETAIL_PAIRS[i][1]);
+      }
+    }
+    return s;
+  }
+  function translateDetectedNode() {
+    Array.prototype.forEach.call(detected.childNodes, n => {
+      if (n.nodeType === 3) n.textContent = translateBadgeText(n.textContent);
+      else if (n.nodeType === 1 && n.tagName === 'B') n.textContent = badgeLabelJa(n.textContent);
+    });
+  }
+
+  /* ---- #output translation (text layer only; KaTeX untouched) ---- */
+  function translateOutputInPlace() {
+    output.querySelectorAll('.rule-text, .steps-divider span, .solution-label, .hide-steps-btn').forEach(el => {
+      Array.prototype.forEach.call(el.childNodes, n => {
+        if (n.nodeType === 3) n.textContent = translatePhrase(n.textContent);
+      });
+    });
+    output.querySelectorAll('.verify-card').forEach(vc => {
+      const walker = document.createTreeWalker(vc, NodeFilter.SHOW_TEXT, {
+        acceptNode(n) {
+          for (let p = n.parentElement; p && p !== vc; p = p.parentElement) {
+            if (p.classList && p.classList.contains('katex')) return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n => { n.textContent = translatePhrase(n.textContent); });
+    });
+  }
+
+  /*
+   * A one-dimensional definite integral is evaluated through the same exact
+   * endpoint engine used for iterated integrals (the old dedicated dispatch
+   * accidentally fell through to the indefinite-integral path).  Present the
+   * single-stage result with the correct operation name and original LaTeX,
+   * while keeping every antiderivative and endpoint-evaluation child step.
+   */
+  function decorateRoutedIntegralOutput() {
+    const meta = routedIntegralPresentation;
+    if (!meta) return;
+    const result = output.querySelector('.result');
+    const presentationName = meta.count === 1 ? 'definite' : 'multiple';
+    if (!result || result.dataset.integralPresentation === presentationName) return;
+    result.dataset.integralPresentation = presentationName;
+
+    const problemMath = result.querySelector(':scope > .problem-line .math');
+    if (problemMath) {
+      problemMath.dataset.latex = meta.latex;
+      if (katexReady()) {
+        try { katex.render(meta.latex, problemMath, { throwOnError: false }); }
+        catch (_) { problemMath.textContent = meta.plain; }
+      } else {
+        problemMath.textContent = meta.plain;
+      }
+    }
+    if (meta.count !== 1) return;
+
+    const eyebrow = result.querySelector('.eyebrow');
+    if (eyebrow) eyebrow.textContent = 'Definite integral · Detailed derivation';
+
+    const topSteps = result.querySelectorAll('.steps > .step.depth-0');
+    if (topSteps[0]) {
+      const title = topSteps[0].querySelector('summary b');
+      const subtitle = topSteps[0].querySelector('summary small');
+      const body = topSteps[0].querySelector(':scope > .step-body > p');
+      const order = topSteps[0].querySelector('.math-text');
+      if (title) title.textContent = 'Read the definite integral';
+      if (subtitle) subtitle.textContent = 'Bounds and integration variable';
+      if (body) body.textContent =
+        'Identify the integrand, integration variable, lower bound, and upper bound before applying any rule.';
+      if (order) order.textContent =
+        meta.variable + ' from ' + meta.lower + ' to ' + meta.upper;
+    }
+    if (topSteps[1]) {
+      const title = topSteps[1].querySelector('summary b');
+      const subtitle = topSteps[1].querySelector('summary small');
+      const body = topSteps[1].querySelector(':scope > .step-body > p');
+      if (title) title.textContent = 'Apply the fundamental theorem of calculus';
+      if (subtitle) subtitle.textContent = 'Antiderivative and endpoint evaluation';
+      if (body) body.textContent =
+        'Construct and verify an antiderivative, evaluate it at both bounds, then subtract the lower value from the upper value.';
+    }
+    if (topSteps[2]) {
+      const title = topSteps[2].querySelector('summary b');
+      const body = topSteps[2].querySelector(':scope > .step-body > p');
+      if (title) title.textContent = 'Report the exact definite-integral value';
+      if (body) body.textContent =
+        'The integration variable has been eliminated and the endpoint arithmetic is exact.';
+    }
+  }
+
+  function decorateRoutedIntegralDetected() {
+    const meta = routedIntegralPresentation;
+    if (!meta || meta.count !== 1) return;
+    const label = detected.querySelector('b');
+    if (label && label.textContent !== 'Definite integral') {
+      label.textContent = 'Definite integral';
+    }
+  }
+
+  /* ---- snapshot + observers ---- */
+  let outEN = null, detEN = null, outApplied = null, detApplied = null;
+  const EN_OUTPUT_MARK = /Hide Steps|Show Steps|Solution steps|SOLUTION STEPS|SHOW STEPS|Apply |Simplify|Solution|verified|Substitute|Differentiate|Integrate|Compute|Evaluate|Take the|Collect like|Multiply the|Add the|Subtract the|Raise |Factor|discriminant|both sides|roots|Degrees:|Subtract |Add |Divide the|Combine like|Move the|Check|root|factor|zero|square|trig table|continuous|numbers|product of factors|linear equation|real solutions/;
+  const EN_DET_MARK = /Interpreted as/;
+
+  new MutationObserver(function () {
+    decorateRoutedIntegralOutput();
+    const cur = output.innerHTML;
+    if (cur === outApplied) return;
+    if (currentLang === 'ja' && !EN_OUTPUT_MARK.test(cur)) { outApplied = cur; return; }
+    outEN = cur; // new English content (fresh injection or EN-side re-render)
+    if (currentLang === 'ja') translateOutputInPlace();
+    outApplied = output.innerHTML;
+  }).observe(output, { childList: true, subtree: true, characterData: true });
+
+  new MutationObserver(function () {
+    decorateRoutedIntegralDetected();
+    const cur = detected.innerHTML;
+    if (cur === detApplied) return;
+    if (currentLang === 'ja' && !EN_DET_MARK.test(cur)) { detApplied = cur; return; }
+    detEN = cur;
+    if (currentLang === 'ja') translateDetectedNode();
+    detApplied = detected.innerHTML;
+  }).observe(detected, { childList: true, subtree: true, characterData: true });
+
+  /* ---- language switching ---- */
+  function updateSwitcher() {
+    const en = document.getElementById('lang-en');
+    const ja = document.getElementById('lang-ja');
+    if (!en || !ja) return;
+    en.classList.toggle('active', currentLang === 'en');
+    ja.classList.toggle('active', currentLang === 'ja');
+    if (currentLang === 'en') en.setAttribute('aria-current', 'true'); else en.removeAttribute('aria-current');
+    if (currentLang === 'ja') ja.setAttribute('aria-current', 'true'); else ja.removeAttribute('aria-current');
+  }
+
+  function applyStatic() {
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = S(el.dataset.i18n); });
+    moreExamplesBtn.innerHTML = S('more') + ' &#9662;';
+    const extra = EXTRA_MODES.find(([name]) => name === currentMode);
+    seeAllBtn.innerHTML = (extra ? escapeHtml(modeLabel(currentMode)) : S('seeAll')) +
+      ' <span class="caret">&#9662;</span>';
+    buildPads();
+    buildSeeAll();
+    buildExampleChips(currentMode);
+    buildExamplesTree();
+    whenKatex(renderPadLabels);
+    if (useMathLive) {
+      try { mfLive.placeholder = '\\text{' + S('placeholder') + '}'; }
+      catch (_) { try { mfLive.placeholder = S('placeholder'); } catch (_) {} }
+    } else if (fallbackActive) {
+      mf.placeholder = S('placeholderFallback');
+    }
+  }
+
+  function setLang(lang, persist) {
+    currentLang = lang === 'ja' ? 'ja' : 'en';
+    if (persist) { try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {} }
+    document.documentElement.lang = currentLang;
+    updateSwitcher();
+    applyStatic();
+    if (currentLang === 'ja') {
+      if (outEN == null) outEN = output.innerHTML;
+      else if (output.innerHTML !== outEN) output.innerHTML = outEN;
+      if (EN_OUTPUT_MARK.test(output.innerHTML)) translateOutputInPlace();
+      outApplied = output.innerHTML;
+      if (detEN == null) detEN = detected.innerHTML;
+      else if (detected.innerHTML !== detEN) detected.innerHTML = detEN;
+      if (EN_DET_MARK.test(detected.innerHTML)) translateDetectedNode();
+      detApplied = detected.innerHTML;
+    } else {
+      if (outEN != null && output.innerHTML !== outEN) {
+        output.innerHTML = outEN; // exact English snapshot
+        try { window.renderMath(); } catch (_) {}
+      }
+      outApplied = output.innerHTML;
+      if (detEN != null && detected.innerHTML !== detEN) detected.innerHTML = detEN;
+      detApplied = detected.innerHTML;
+    }
+  }
+
+  function initI18n() {
+    const enLink = document.getElementById('lang-en');
+    const jaLink = document.getElementById('lang-ja');
+    if (enLink) enLink.addEventListener('click', ev => { ev.preventDefault(); setLang('en', true); });
+    if (jaLink) jaLink.addEventListener('click', ev => { ev.preventDefault(); setLang('ja', true); });
+    setLang(currentLang, false);
+  }
+
+  let currentMode = 'auto';
+  let engineReady = false;
+  let useMathLive = false;     // true once the MathLive CDN element is wired up
+  let fallbackActive = false;  // true when MathLive failed: plain #mf is visible
+
+  /* ---------------- KaTeX readiness ---------------- */
+  function katexReady() {
+    return typeof window.katex !== 'undefined' && window.katex &&
+      typeof window.katex.render === 'function';
+  }
+  function autoRenderReady() {
+    return typeof window.renderMathInElement === 'function';
+  }
+  function whenKatex(cb, maxMs) {
+    const t0 = Date.now();
+    const limit = maxMs || 6000;
+    (function poll() {
+      if (katexReady()) { cb(); return; }
+      if (Date.now() - t0 > limit) return; // labels stay as safe text fallbacks
+      setTimeout(poll, 60);
+    })();
+  }
+
+  /* ---------------- KaTeX rendering (contract) ---------------- */
+  let renderRetryCount = 0;
+  window.renderMath = function renderMath() {
+    try {
+      if (!autoRenderReady()) {
+        // output was injected before KaTeX arrived: retry briefly, then give up
+        if (renderRetryCount < 10) {
+          renderRetryCount++;
+          setTimeout(window.renderMath, 500);
+        }
+        return; // CDN failed: raw text stays readable
+      }
+      renderRetryCount = 0;
+      const opts = {
+        delimiters: [
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false,
+      };
+      renderMathInElement(output, opts);
+      renderMathInElement(detected, opts);
+    } catch (_) { /* never let rendering break the page */ }
+  };
+
+  /* ---------------- solution-step tree toggles (v2) -------------
+   * Event delegation: works for .hide-steps-btn injected into #output
+   * at any time and nested .substep trees at any depth. The ⊖/⊕ glyph
+   * comes from CSS ::after keyed off aria-expanded, so we only touch
+   * the text label here. */
+  /* Master "Show Steps" toggle: the .steps-divider chip acts like
+   * Symbolab's top-level toggle for the whole .sol-steps container that
+   * follows it in the injected result markup. */
+  function masterToggleFromDivider(divider) {
+    let steps = divider.nextElementSibling;
+    while (steps && !steps.classList.contains('sol-steps')) steps = steps.nextElementSibling;
+    if (!steps) { // fallback: search within the same parent
+      steps = divider.parentElement ? divider.parentElement.querySelector('.sol-steps') : null;
+    }
+    if (!steps) return; // old markup without .sol-steps: do nothing
+    steps.hidden = !steps.hidden;
+    const label = divider.querySelector('span');
+    if (label) label.textContent = steps.hidden ? S('stepsHidden') : S('stepsShown');
+    divider.setAttribute('aria-expanded', String(!steps.hidden));
+  }
+  function decorateDivider(divider) {
+    if (divider.getAttribute('role') === 'button') return;
+    divider.setAttribute('role', 'button');
+    divider.setAttribute('tabindex', '0');
+    divider.setAttribute('aria-expanded', 'true');
+  }
+  function decorateDividers(root) {
+    if (root.matches && root.matches('.steps-divider')) decorateDivider(root);
+    if (root.querySelectorAll) root.querySelectorAll('.steps-divider').forEach(decorateDivider);
+  }
+  decorateDividers(output);
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1) decorateDividers(n); });
+    });
+  }).observe(output, { childList: true, subtree: true });
+
+  document.addEventListener('click', function (e) {
+    const divider = e.target.closest('.steps-divider');
+    if (divider) { masterToggleFromDivider(divider); return; }
+    const btn = e.target.closest('.hide-steps-btn');
+    if (!btn) return;
+    const sub = btn.closest('.substep');
+    if (!sub) return;
+    const body = sub.querySelector(':scope > .substep-body');
+    if (!body) return;
+    body.hidden = !body.hidden;
+    const expanded = !body.hidden;
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.textContent = expanded ? S('hideSteps') : S('showSteps');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const divider = e.target.closest('.steps-divider');
+    if (!divider) return;
+    e.preventDefault();
+    e.stopPropagation(); // keep engine's global "Enter = Go" from re-solving
+    masterToggleFromDivider(divider);
+  });
+
+  /* ---------------- engine readiness (contract) --------------- */
+  window.__engineReady = function __engineReady() {
+    engineReady = true;
+    overlay.hidden = true;
+    goBtn.disabled = false;
+    goNote.hidden = true;
+  };
+
+  /* ============================================================
+   * LaTeX -> engine plain-text translator
+   * ============================================================ */
+  const GREEK_LOWER = ['alpha','beta','gamma','delta','epsilon','varepsilon','zeta','eta','theta',
+    'vartheta','iota','kappa','lambda','mu','nu','xi','pi','rho','sigma','tau','upsilon','phi',
+    'varphi','chi','psi','omega'];
+  const GREEK_SET = new Set(GREEK_LOWER.concat(GREEK_LOWER.map(w => w[0].toUpperCase() + w.slice(1))));
+  const FN_NAMES = new Set(['sin','cos','tan','cot','sec','csc','arcsin','arccos','arctan',
+    'sinh','cosh','tanh','ln','log','exp']);
+  // dictionary used to re-segment glued letter runs ("limx" -> "lim x")
+  const WORD_DICT = ['ilaplace','maclaurin','laplacian','transpose','laplace','taylor','tangent',
+    'critical','gradient','implicit','partial','infinity','arcsin','arccos','arctan','order',
+    'eigen','rank','curl','sinh','cosh','tanh','sqrt','from','lim','int','sum','ode','wrt','sin',
+    'cos','tan','cot','sec','csc','log','abs','det','inv','div',
+    'inf','ln','exp','dx','dy','dz','dt','ds','at','to','pi']
+    .concat(GREEK_LOWER, GREEK_LOWER.map(w => w[0].toUpperCase() + w.slice(1)))
+    .sort((a, b) => b.length - a.length);
+  const SIMPLE_ATOM = /^-?(\d+(\.\d+)?|[a-zA-Z]|pi|inf|infinity|e|theta)$/;
+
+  // words that must stay separated from surrounding expression text
+  const PRE_SPACE_WORDS = new Set(['lim','int','sum','ode','wrt','at','order','from','to','taylor',
+    'maclaurin','laplace','ilaplace','tangent','critical','gradient','implicit','partial',
+    'det','inv','transpose','rank','eigen','laplacian','div','curl',
+    'dx','dy','dz','dt','ds']);
+
+  function splitWords(run) {
+    const words = [];
+    let i = 0;
+    while (i < run.length) {
+      let hit = null;
+      for (let k = 0; k < WORD_DICT.length; k++) {
+        const w = WORD_DICT[k];
+        if (run.startsWith(w, i)) { hit = w; break; }
+      }
+      if (hit) { words.push(hit); i += hit.length; }
+      else { words.push(run[i]); i++; }
+    }
+    return words;
+  }
+
+  function tokenizeLatex(src) {
+    const toks = [];
+    let i = 0;
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === '\\') {
+        const m = /^\\([a-zA-Z]+)/.exec(src.slice(i));
+        if (m) { toks.push({ t: 'cmd', v: m[1] }); i += m[0].length; continue; }
+        const c2 = src[i + 1] || '';
+        if (c2 === ' ' || c2 === ',' || c2 === ';' || c2 === ':' || c2 === '!' || c2 === '\\') toks.push({ t: 'spc' });
+        else if (c2 === '{') toks.push({ t: '{' });
+        else if (c2 === '}') toks.push({ t: '}' });
+        else if (c2 === '|') toks.push({ t: '|' });
+        else toks.push({ t: 'ch', v: c2 });
+        i += 2; continue;
+      }
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9]/.test(ch)) {
+        const m = /^[0-9]+(?:\.[0-9]+)?/.exec(src.slice(i));
+        toks.push({ t: 'num', v: m[0] }); i += m[0].length; continue;
+      }
+      if (/[a-zA-Z]/.test(ch)) { toks.push({ t: 'ch', v: ch }); i++; continue; }
+      if (ch === '{' || ch === '}' || ch === '[' || ch === ']' || ch === '^' || ch === '_' || ch === '|') {
+        toks.push({ t: ch }); i++; continue;
+      }
+      toks.push({ t: 'ch', v: ch }); i++;
+    }
+    return toks;
+  }
+
+  function joinFrags(frags) {
+    let out = '';
+    for (let k = 0; k < frags.length; k++) {
+      const f = frags[k];
+      if (!f) continue;
+      if (out && /[a-zA-Z]$/.test(out) && /^[a-zA-Z0-9[]/.test(f)) out += ' ';
+      else if (out && /\d$/.test(out) && /^\d/.test(f)) out += ' ';
+      out += f;
+    }
+    return out.replace(/\s+/g, ' ');
+  }
+
+  function peekTok(st) { return st.toks[st.pos]; }
+
+  function parseInto(st, closer) {
+    while (st.pos < st.toks.length) {
+      const tk = st.toks[st.pos];
+      if (closer === '}' && tk.t === '}') return;
+      if (closer === ']' && tk.t === ']') return;
+      if (closer === 'right' && tk.t === 'cmd' && tk.v === 'right') return;
+      if (!closer && (tk.t === '}' || tk.t === ']')) { st.pos++; continue; } // stray closer
+      st.pos++;
+      handleToken(st, tk);
+    }
+  }
+
+  function subPlain(st, tokenArr) {
+    const sub = { toks: tokenArr, pos: 0, frags: [], partials: st.partials };
+    parseInto(sub, null);
+    return joinFrags(sub.frags);
+  }
+
+  function readRawGroup(st) { // st.pos at '{'
+    if (!st.toks[st.pos] || st.toks[st.pos].t !== '{') return null;
+    st.pos++;
+    const arr = [];
+    let depth = 0;
+    while (st.pos < st.toks.length) {
+      const tk = st.toks[st.pos];
+      if (tk.t === '{') depth++;
+      if (tk.t === '}') {
+        if (depth === 0) { st.pos++; return arr; }
+        depth--;
+      }
+      arr.push(tk); st.pos++;
+    }
+    return arr;
+  }
+
+  function readRawUntil(st, closerT) { // tokens until closerT (no nesting)
+    const arr = [];
+    while (st.pos < st.toks.length) {
+      const tk = st.toks[st.pos];
+      if (tk.t === closerT) { st.pos++; return arr; }
+      arr.push(tk); st.pos++;
+    }
+    return arr;
+  }
+
+  function nextGroupTokens(st) {
+    if (peekTok(st) && peekTok(st).t === '{') return readRawGroup(st) || [];
+    return null;
+  }
+
+  function readScriptTokens(st) {
+    const tk = st.toks[st.pos];
+    if (!tk) return [];
+    if (tk.t === '{') return readRawGroup(st) || [];
+    st.pos++;
+    return [tk];
+  }
+
+  function skipScripts(st) {
+    while (peekTok(st) && (peekTok(st).t === '_' || peekTok(st).t === '^')) {
+      st.pos++;
+      readScriptTokens(st);
+    }
+  }
+
+  function boundWrap(p) {
+    return (SIMPLE_ATOM.test(p) || fullyParenthesized(p)) ? p : '(' + p + ')';
+  }
+
+  function fullyParenthesized(str) {
+    if (str.length < 2 || str[0] !== '(' || str[str.length - 1] !== ')') return false;
+    let depth = 0;
+    for (let i = 0; i < str.length; i++) {
+      if (str[i] === '(') depth++;
+      else if (str[i] === ')') {
+        depth--;
+        if (depth === 0 && i < str.length - 1) return false;
+        if (depth < 0) return false;
+      }
+    }
+    return depth === 0;
+  }
+
+  /* pull a "bound/target" prefix off a token run:
+     optional '-', then number | greek cmd | \infty | pi/inf letters | single letter,
+     plus "2\pi"-style products. Returns {target, rest}. */
+  function splitBoundTokens(toks) {
+    let i = 0;
+    const target = [];
+    if (toks[i] && toks[i].t === 'ch' && toks[i].v === '-') { target.push(toks[i]); i++; }
+    const tk = toks[i];
+    if (tk && tk.t === 'num') {
+      target.push(toks[i]); i++;
+      if (toks[i] && toks[i].t === 'cmd' && (GREEK_SET.has(toks[i].v) || toks[i].v === 'infty')) {
+        target.push(toks[i]); i++;
+      } else {
+        let j = i, run = '';
+        while (toks[j] && toks[j].t === 'ch' && /[a-zA-Z]/.test(toks[j].v)) { run += toks[j].v; j++; }
+        if (run === 'pi' || run === 'inf') { while (i < j) { target.push(toks[i]); i++; } }
+      }
+    } else if (tk && tk.t === 'cmd' && (GREEK_SET.has(tk.v) || tk.v === 'infty')) {
+      target.push(toks[i]); i++;
+    } else if (tk && tk.t === 'ch' && /[a-zA-Z]/.test(tk.v)) {
+      let j = i, run = '';
+      while (toks[j] && toks[j].t === 'ch' && /[a-zA-Z]/.test(toks[j].v)) { run += toks[j].v; j++; }
+      if (run === 'pi' || run === 'inf' || run.length === 1) { while (i < j) { target.push(toks[i]); i++; } }
+      else { target.push(toks[i]); i++; }
+    }
+    return { target: target.length ? target : null, rest: toks.slice(i) };
+  }
+
+  function fracCmd(st) {
+    const aT = nextGroupTokens(st) || [];
+    const bT = nextGroupTokens(st) || [];
+    // \frac{\partial}{\partial x} -> "partial ... wrt x"
+    if (aT.length === 1 && aT[0].t === 'cmd' && aT[0].v === 'partial' &&
+        bT.length === 2 && bT[0].t === 'cmd' && bT[0].v === 'partial' && bT[1].t === 'ch') {
+      st.partials.push(bT[1].v);
+      emit(st, 'partial ');
+      return;
+    }
+    const a = subPlain(st, aT).trim();
+    const b = subPlain(st, bT).trim();
+    // \frac{d}{dx} -> "d/dx " (tolerate \differentialD and stray spaces)
+    const bTight = b.replace(/\s+/g, '');
+    if (a === 'd' && /^d[a-zA-Z]$/.test(bTight)) { emit(st, 'd/d' + bTight[1] + ' '); return; }
+    // hand-typed "<cmd> expr/den" smart-fraction pulls the command word into
+    // the numerator ("\frac{ilaplace 1}{s+2}") — pull it back out so the
+    // engine sees "ilaplace 1/(s+2)" instead of "((ilaplace 1)/(s+2))".
+    const kwM = /^(laplacian|ilaplace|maclaurin|gradient|implicit|transpose|critical|tangent|laplace|taylor|partial|eigen|rank|curl|div|det|inv|lim|int|sum|ode)\s+(.*)$/.exec(a);
+    if (kwM) { emit(st, kwM[1] + ' ' + (kwM[2] ? kwM[2] + '/' : '/') + (fullyParenthesized(b) ? b : '(' + b + ')')); return; }
+    emit(st, '((' + a + ')/(' + b + '))');
+  }
+
+  function sqrtCmd(st) {
+    let nT = null;
+    if (peekTok(st) && peekTok(st).t === '[') { st.pos++; nT = readRawUntil(st, ']'); }
+    let gT = nextGroupTokens(st);
+    if (!gT) {
+      // single-token radicand: "\sqrt2", "\sqrt\pi"
+      const tk = st.toks[st.pos];
+      if (tk) { st.pos++; gT = [tk]; } else gT = [];
+    }
+    const g = subPlain(st, gT);
+    if (nT) {
+      const n = subPlain(st, nT);
+      emit(st, '(' + g + ')^(1/(' + n + '))');
+    } else {
+      emit(st, 'sqrt(' + g + ')');
+    }
+  }
+
+  function intCommand(st) {
+    let lower = null, upper = null;
+    let extraToks = [];
+    for (let k = 0; k < 2; k++) {
+      const nx = peekTok(st);
+      if (!nx || (nx.t !== '_' && nx.t !== '^')) break;
+      st.pos++;
+      const sToks = readScriptTokens(st);
+      const split = splitBoundTokens(sToks);
+      if (nx.t === '_') {
+        if (split.target) {
+          lower = split.target;
+          if (split.rest.length && split.rest[0].t === '^') {
+            // typed "int_0^pi ..." puts the ^ inside the subscript group.
+            // Read only the superscript's own tokens as the upper bound:
+            // MathLive can leave the caret inside the subscript after a
+            // \left(...\right) bound, so everything typed next (a second
+            // \int, the integrand, differentials) lands here too and must
+            // be re-emitted after the int fragment, NOT folded into the
+            // bound.
+            const st2 = { toks: split.rest, pos: 1 };
+            const supT = readScriptTokens(st2);
+            const sp2 = splitBoundTokens(supT);
+            if (sp2.target) {
+              upper = sp2.target;
+              extraToks = extraToks.concat(sp2.rest);
+            } else if (supT.length) {
+              // multi-token bound, e.g. "{\left(2\pi\right)}" or "{2\pi}"
+              upper = supT;
+            }
+            extraToks = extraToks.concat(split.rest.slice(st2.pos));
+          } else {
+            extraToks = extraToks.concat(split.rest);
+          }
+        } else if (sToks.length) {
+          // parenthesized or otherwise complex bound, e.g. \int_{(2\pi)}
+          lower = sToks;
+        }
+      } else {
+        if (split.target) {
+          upper = split.target;
+          extraToks = extraToks.concat(split.rest);
+        } else if (sToks.length) {
+          // parenthesized upper bound, e.g. \int_{0}^{(2\pi)} -> int_0^(2pi)
+          upper = sToks;
+        }
+      }
+    }
+    let frag = 'int';
+    if (lower) { const l = subPlain(st, lower); if (l) frag += '_' + boundWrap(l); }
+    if (upper) { const u = subPlain(st, upper); if (u) frag += '^' + boundWrap(u); }
+    emit(st, frag + ' ');
+    if (extraToks.length) {
+      const ex = subPlain(st, extraToks);
+      if (ex) emit(st, ex);
+    }
+  }
+
+  function limCommand(st) {
+    let spec = '';
+    if (peekTok(st) && peekTok(st).t === '_') {
+      st.pos++;
+      const sToks = readScriptTokens(st);
+      spec = subPlain(st, sToks);
+    }
+    skipScripts(st);
+    emit(st, spec ? 'lim ' + spec + ' ' : 'lim ');
+  }
+
+  function leftCmd(st) {
+    const d = st.toks[st.pos];
+    st.pos++;
+    const dv = !d ? '(' : (d.t === '|' ? '|' : (d.t === 'ch' ? d.v : (d.t === 'cmd' ? d.v : d.t)));
+    const sub = { toks: st.toks, pos: st.pos, frags: [], partials: st.partials };
+    parseInto(sub, 'right');
+    st.pos = sub.pos;
+    if (peekTok(st) && peekTok(st).t === 'cmd' && peekTok(st).v === 'right') {
+      st.pos++; // consume \right
+      if (st.pos < st.toks.length) st.pos++; // consume its delimiter
+    }
+    const inner = joinFrags(sub.frags);
+    if (dv === '|') emit(st, 'abs(' + inner + ')');
+    else if (dv === '.') emit(st, inner);
+    else if (dv === '[' || dv === 'lbrack') emit(st, '[' + inner + ']');
+    else emit(st, '(' + inner + ')');
+  }
+
+  function skipPlaceholder(st) {
+    if (peekTok(st) && peekTok(st).t === '[') { st.pos++; readRawUntil(st, ']'); }
+    if (peekTok(st) && peekTok(st).t === '{') { readRawGroup(st); }
+  }
+
+  function cmdToken(st, name) {
+    switch (name) {
+      case 'frac': case 'dfrac': case 'tfrac': fracCmd(st); return;
+      case 'sqrt': sqrtCmd(st); return;
+      case 'int': intCommand(st); return;
+      case 'lim': limCommand(st); return;
+      case 'sum': case 'prod': skipScripts(st); emit(st, name + ' '); return;
+      case 'left': leftCmd(st); return;
+      case 'right': return;
+      case 'to': case 'rightarrow': case 'longrightarrow': emit(st, '->'); return;
+      case 'ge': case 'geq': case 'geqslant': emit(st, '>='); return;
+      case 'le': case 'leq': case 'leqslant': emit(st, '<='); return;
+      case 'ne': case 'neq': emit(st, '!='); return;
+      case 'cdot': case 'times': case 'ast': emit(st, '*'); return;
+      case 'div': emit(st, '/'); return;
+      case 'circ': emit(st, '*(pi/180)'); return;
+      case 'pm': case 'mp': return;
+      case 'prime': emit(st, "'"); return;
+      case 'doubleprime': emit(st, "''"); return;
+      case 'tripleprime': emit(st, "'''"); return;
+      case 'differentialD': emit(st, 'd'); return;
+      case 'exponentialE': emit(st, 'e'); return;
+      case 'imaginaryI': emit(st, 'i'); return;
+      case 'infty': case 'infinity': emit(st, 'inf'); return;
+      case 'partial': emit(st, 'partial '); return;
+      case 'nabla': emit(st, 'gradient '); return;
+      case 'placeholder': skipPlaceholder(st); return;
+      case 'operatorname': case 'mathrm': case 'mathit': case 'mathbf':
+      case 'mathsf': case 'mathtt': case 'text': {
+        const t = nextGroupTokens(st);
+        if (t) emit(st, subPlain(st, t));
+        return;
+      }
+      case 'quad': case 'qquad': case 'enspace': case 'thinspace': emit(st, ' '); return;
+      default:
+        if (FN_NAMES.has(name) || GREEK_SET.has(name) || name === 'pi') emit(st, name);
+        else emit(st, name); // best effort: unknown commands degrade to their name
+    }
+  }
+
+  function scriptPlain(st, kind) {
+    const toks = readScriptTokens(st);
+    if (!toks.length) return;
+    if (kind === '^' && toks.length === 1 && toks[0].t === 'cmd' && toks[0].v === 'circ') {
+      emit(st, '*(pi/180)');
+      return;
+    }
+    const p = subPlain(st, toks);
+    if (!p) return;
+    if (kind === '^') {
+      if (/^'+$/.test(p)) { emit(st, p); return; } // y'' stays y''
+      if (SIMPLE_ATOM.test(p) || fullyParenthesized(p)) { emit(st, '^' + p); return; }
+      emit(st, '^(' + p + ')');
+    } else {
+      emit(st, '_' + p);
+    }
+  }
+
+  function letterRun(st, first) {
+    let run = first.v;
+    while (st.pos < st.toks.length && st.toks[st.pos].t === 'ch' && /[a-zA-Z]/.test(st.toks[st.pos].v)) {
+      run += st.toks[st.pos].v; st.pos++;
+    }
+    const words = splitWords(run);
+    const last = words[words.length - 1];
+    const nx = peekTok(st);
+    const followedByScript = nx && (nx.t === '_' || nx.t === '^');
+    const emitWords = ws => ws.forEach(w => emit(st, PRE_SPACE_WORDS.has(w) ? ' ' + w + ' ' : w));
+    if (last === 'int' && followedByScript) {
+      emitWords(words.slice(0, -1));
+      intCommand(st);
+    } else if (last === 'lim' && nx && nx.t === '_') {
+      emitWords(words.slice(0, -1));
+      limCommand(st);
+    } else if (last === 'sum' && followedByScript) {
+      emitWords(words.slice(0, -1));
+      skipScripts(st); emit(st, 'sum ');
+    } else {
+      emitWords(words);
+    }
+  }
+
+  function handleToken(st, tk) {
+    switch (tk.t) {
+      case 'num': emit(st, tk.v); return;
+      case 'spc': emit(st, ' '); return;
+      case '{': {
+        const sub = { toks: st.toks, pos: st.pos, frags: [], partials: st.partials };
+        parseInto(sub, '}');
+        st.pos = sub.pos;
+        if (peekTok(st) && peekTok(st).t === '}') st.pos++;
+        emit(st, joinFrags(sub.frags));
+        return;
+      }
+      case '[': {
+        // square brackets pass through untouched (matrix/vector syntax);
+        // nesting-aware so "[[1,2],[3,4]]" keeps both rows
+        const arr = [];
+        let depth = 0;
+        while (st.pos < st.toks.length) {
+          const tk2 = st.toks[st.pos];
+          if (tk2.t === '[') depth++;
+          if (tk2.t === ']') {
+            if (depth === 0) { st.pos++; break; }
+            depth--;
+          }
+          arr.push(tk2); st.pos++;
+        }
+        emit(st, '[' + subPlain(st, arr) + ']');
+        return;
+      }
+      case '^': scriptPlain(st, '^'); return;
+      case '_': scriptPlain(st, '_'); return;
+      case '|': emit(st, '|'); return;
+      case 'cmd': cmdToken(st, tk.v); return;
+      case 'ch':
+      default:
+        if (/[a-zA-Z]/.test(tk.v)) letterRun(st, tk);
+        else emit(st, tk.v === '~' ? ' ' : tk.v);
+    }
+  }
+
+  function emit(st, frag) { st.frags.push(frag); }
+
+  // matrix environments -> engine literal [[e11,e12],[e21,e22],...].
+  // Runs on the raw LaTeX BEFORE tokenizing (the tokenizer would flatten the
+  // "\\" row separators to generic spaces). Handles \begin{pmatrix|bmatrix|
+  // Bmatrix|vmatrix|matrix}...\end{...}, optionally wrapped in \left(...\right)
+  // (MathLive renders the pad's bracket template as \left(\begin{matrix}...
+  // \end{matrix}\right)). Each entry is recursively translated, so entries may
+  // contain fractions etc. Works nested inside larger expressions since only
+  // the environment span is rewritten.
+  function translateMatrices(src) {
+    const re = /(?:\\left\s*[(\[{|.]?\s*)?\\begin\{(pmatrix|bmatrix|Bmatrix|vmatrix|matrix)\}([\s\S]*?)\\end\{\1\}(?:\s*\\right\s*[)\]}|.]?)?/;
+    let m;
+    while ((m = re.exec(src))) {
+      const rows = m[2].split(/\\\\/).map(r => r.trim()).filter(r => r.length);
+      const lit = '[' + rows.map(row =>
+        '[' + row.split('&').map(e => latexToPlain(e.trim()) || '0').join(',') + ']'
+      ).join(',') + ']';
+      src = src.slice(0, m.index) + lit + src.slice(m.index + m[0].length);
+    }
+    return src;
+  }
+
+  function latexToPlain(src) {
+    if (!src) return '';
+    src = translateMatrices(src);
+    const st = { toks: tokenizeLatex(src), pos: 0, frags: [], partials: [] };
+    parseInto(st, null);
+    let s = joinFrags(st.frags);
+    // typed "lim x->0 f(x)/g(x)": the slash pulls the limit target into the
+    // fraction numerator ("((0 sin(x))/(x))") — pull it back out
+    s = s.replace(/(lim\s+[a-zA-Z]\s*->\s*)\(\((\d+(?:\.\d+)?[+-]?|inf|pi)\s*(?=[a-zA-Z(\\])/,
+      (m, p, t) => p + t + ' ((');
+    // keep the lim target separated from a following parenthesized fraction
+    // ("\lim_{x\to 0}\frac{..}{..}" joins as "lim x->0((..)/(..))")
+    s = s.replace(/(lim\s+[a-zA-Z]\s*->\s*\S+)(?=\(\()/, '$1 ');
+    // unwrap simple fractions so typed "/" round-trips to the contract
+    // syntax: ((sin(x))/(x)) -> sin(x)/x. Only when both sides are single
+    // atoms / fn calls, so precedence is unchanged (((x^2+1)/(x-1)) stays).
+    const FRAC_SIDE = '(?:[a-zA-Z]+\\([^()]*\\)|[a-zA-Z0-9.]+|\\([^()]*\\))';
+    s = s.replace(new RegExp('\\(\\((' + FRAC_SIDE + ')\\)/\\((' + FRAC_SIDE + ')\\)\\)', 'g'), '$1/$2');
+    // MathLive can serialize "\," as "," before a differential
+    s = s.replace(/\s*,\s*d([xyzt])(?=\s|$)/g, ' d$1');
+    s = s.replace(/\bd ([xyzt])(?=\s|$)/g, 'd$1');
+    s = s.replace(/\s*->\s*/g, '->');
+    // MathLive eats typed spaces, so a typed "lim x->2 x^2+1" arrives glued
+    // as "lim x->2x^2+1" and the engine reads point=2x^2+1 with an empty
+    // body. Split POINT from BODY: point = optional '-', then digits (opt.
+    // decimal) | pi | inf | e, optional one-sided marker +/-, optional
+    // ^atom / ^(...) exponent; anything glued on after that is the body.
+    // Trade-off: a genuine point like "2x" is not expressible without a
+    // space — "->2x" splits as point 2 + body x (use explicit forms for
+    // exotic points).
+    s = s.replace(/(\blim\s+[a-zA-Z]\s*->)(-?(?:0(?:\.\d+)?|[1-9]\d*(?:\.\d+)?|pi|inf|e)[+-]?(?:\^\([^()]*\)|\^\d+(?:\.\d+)?|\^[a-zA-Z])?)(?=[a-zA-Z0-9(])/g,
+      '$1$2 ');
+    // typed "sum2^kk,k=0..4": MathLive swallows the ", var=a..b" range into the
+    // superscript group ("2^{kk,k=0..4}" -> "2^(k k,k=0..4)"). On sum lines,
+    // hoist the range back out of a trailing ^(...) group; when the exponent
+    // text ends in a stray letter ("k k"), that letter is a factor, not part
+    // of the exponent.
+    if (/^\s*sum\s/.test(s)) {
+      s = s.replace(/\^\(([^()]*?)\s+([a-zA-Z]),\s*([a-zA-Z]\s*=\s*[^()]*\.\.[^()]*)\)\s*$/,
+        (m, ex, last, range) => '^' + (SIMPLE_ATOM.test(ex) ? ex : '(' + ex + ')') + ' ' + last + ', ' + range);
+      s = s.replace(/\^\(([^(),]*?),\s*([a-zA-Z]\s*=\s*[^()]*\.\.[^()]*)\)\s*$/,
+        (m, ex, range) => '^' + (SIMPLE_ATOM.test(ex) ? ex : '(' + ex + ')') + ', ' + range);
+    }
+    if (st.partials.length) s += ' wrt ' + st.partials.join(' ');
+    return s.trim();
+  }
+
+  /* ---------------- plain -> LaTeX (fallback preview, best effort) ------ */
+  function plainToLatex(plain) {
+    if (!plain) return '';
+    let s = ' ' + plain + ' ';
+    s = s.replace(/>=/g, ' \\ge ').replace(/<=/g, ' \\le ')
+         .replace(/!=/g, ' \\ne ').replace(/->/g, ' \\to ');
+    s = s.replace(/d\/d([a-zA-Z])/g, ' \\frac{d}{d$1} ');
+    s = s.replace(/\bint_([^\s^_]+)\^([^\s]+)/g, ' \\int_{$1}^{$2} ');
+    s = s.replace(/\blim\s+([a-zA-Z])\s*\\to\s*([^\s]+)/g, ' \\lim_{$1\\to $2} ');
+    s = s.replace(/\bsqrt\(([^()]*)\)/g, '\\sqrt{$1}');
+    s = s.replace(/\babs\(([^()]*)\)/g, '\\left|$1\\right|');
+    s = s.replace(/\b(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|sec|csc|ln|log|exp)\b/g, '\\$1');
+    s = s.replace(/\b(alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|rho|sigma|tau|upsilon|phi|chi|psi|omega|pi)\b/g, '\\$1');
+    s = s.replace(/\binf\b/g, '\\infty');
+    s = s.replace(/\b(taylor|maclaurin|laplacian|laplace|ilaplace|tangent|critical|gradient|implicit|partial|transpose|eigen|rank|curl|det|inv|div|ode|int|sum|lim|at|order|wrt)\b/g, '\\mathrm{$1}');
+    s = s.replace(/\*/g, ' \\cdot ');
+    s = s.replace(/\^\(([^()]*)\)/g, '^{$1}');
+    s = s.replace(/\^([a-zA-Z0-9]+)/g, '^{$1}');
+    return s.trim();
+  }
+
+  /* ============================================================
+   * MathLive bridge (visible math-field -> hidden #mf carrier)
+   * ============================================================ */
+  // Inline shortcuts are pruned so typed command words survive:
+  // MathLive's defaults turn "lim"->"lim_{_->_}", "sum"->"\sum",
+  // "tan"->"\tan" (breaks "tangent"), "or"->"\lor" (breaks "taylor",
+  // "order"), "in"->"\in" (breaks "maclaurin"), "grad"->"\nabla"
+  // (breaks "gradient"), "dx"->"\differentialD x", "log"->"\log_{...}".
+  // Only "int"->"\int" is kept from the operator shortcuts: without it,
+  // hand-typed "int_0^... int_0^..." chains get mangled by superscript
+  // grouping and the outer integral is silently lost. No command word
+  // contains the substring "int", so nothing else is affected.
+  const ML_KEEP_SHORTCUTS = ['alpha','beta','gamma','delta','epsilon','varepsilon','zeta','eta',
+    'theta','vartheta','iota','kappa','lambda','mu','nu','xi','pi','rho','sigma','tau','upsilon',
+    'phi','varphi','chi','psi','omega','Gamma','Delta','Theta','Lambda','Xi','Pi','Sigma','Phi',
+    'Psi','Omega','->','>=','<=','!=','*','times','sin','cos','sec','csc','cot','sinh','cosh',
+    'tanh','arcsin','arccos','arctan','ln','exp','sqrt','infty','infinity','int'];
+
+  function mathliveAvailable() {
+    return typeof window.MathLive !== 'undefined' && !!customElements.get('math-field');
+  }
+
+  function syncFromMathField() {
+    let plain = '';
+    try { plain = latexToPlain(mfLive.value || ''); } catch (_) { plain = mfLive.value || ''; }
+    mf.value = plain;
+    mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function readIntegralBound(text, start, lowerBound) {
+    let pos = start;
+    while (/\s/.test(text[pos] || '')) pos++;
+    const begin = pos;
+    if (text[pos] === '(') {
+      let depth = 0;
+      while (pos < text.length) {
+        if (text[pos] === '(') depth++;
+        else if (text[pos] === ')') {
+          depth--;
+          pos++;
+          if (depth === 0) break;
+          continue;
+        }
+        pos++;
+      }
+    } else {
+      while (pos < text.length && !/\s/.test(text[pos]) &&
+             !(lowerBound && text[pos] === '^')) pos++;
+    }
+    return { value: text.slice(begin, pos).trim(), pos: pos };
+  }
+
+  /*
+   * Convert rendered integral notation into the bounds contract understood by
+   * the exact endpoint evaluator:
+   *
+   *   int_0^pi sin(x) dx
+   *       -> sin(x); x:0..pi
+   *
+   *   int_0^(2pi) int_0^3 f(x,y) dy dx
+   *       -> f(x,y); y:0..3; x:0..(2pi)
+   *
+   * Integral signs are written outer-to-inner, while differentials are
+   * written inner-to-outer, so the bounds are deliberately paired in reverse.
+   */
+  function integralNotationToContract(plain) {
+    const text = String(plain || '').trim();
+    const bounds = [];
+    let pos = 0;
+
+    while (text.slice(pos, pos + 4) === 'int_') {
+      pos += 4;
+      const lower = readIntegralBound(text, pos, true);
+      pos = lower.pos;
+      if (!lower.value || text[pos] !== '^') return null;
+      pos++;
+      const upper = readIntegralBound(text, pos, false);
+      pos = upper.pos;
+      if (!upper.value) return null;
+      bounds.push({ lower: lower.value, upper: upper.value });
+      while (/\s/.test(text[pos] || '')) pos++;
+    }
+    if (!bounds.length) return null;
+
+    let integrand = text.slice(pos).trim();
+    const variables = [];
+    let differential;
+    while ((differential = /\s+d([a-zA-Z])\s*$/.exec(integrand))) {
+      variables.unshift(differential[1]);
+      integrand = integrand.slice(0, differential.index).trim();
+    }
+    if (!variables.length && bounds.length === 1) variables.push('x');
+    if (!integrand || variables.length !== bounds.length) return null;
+
+    const stages = variables.map((variable, index) => {
+      const bound = bounds[bounds.length - 1 - index];
+      return {
+        variable: variable,
+        lower: bound.lower,
+        upper: bound.upper,
+      };
+    });
+    return {
+      count: bounds.length,
+      integrand: integrand,
+      stages: stages,
+      contract: integrand + '; ' + stages.map(stage =>
+        stage.variable + ':' + stage.lower + '..' + stage.upper
+      ).join('; '),
+    };
+  }
+
+  function parsedIntegralToLatex(parsed) {
+    const signs = parsed.stages.slice().reverse().map(stage =>
+      '\\int_{' + plainToLatex(stage.lower) + '}^{' +
+      plainToLatex(stage.upper) + '}'
+    ).join('');
+    const differentials = parsed.stages.map(stage =>
+      '\\,d' + stage.variable
+    ).join('');
+    return signs + plainToLatex(parsed.integrand) + differentials;
+  }
+
+  /*
+   * The Integral chip accepts both an integrand ("sin(x)") and complete
+   * integral notation ("\int_0^\pi sin(x) dx"). Route full notation to the
+   * exact endpoint evaluator before its click handler runs.
+   *
+   * Previously the bounds fell through to the indefinite-integral path and
+   * became a fake multiplicative factor, producing `_0^pi*-cos(x)+C`.
+   */
+  function routeIntegralNotation() {
+    if (currentMode !== 'integral' &&
+        currentMode !== 'definite-integral' &&
+        currentMode !== 'multiple-integral') {
+      routedIntegralPresentation = null;
+      return;
+    }
+
+    const plain = String(mf.value || '').trim();
+    const parsed = integralNotationToContract(plain);
+    let routedMode = currentMode;
+    let enginePlain = plain;
+    routedIntegralPresentation = null;
+
+    if (parsed) {
+      // The endpoint evaluator handles one or more stages correctly; the old
+      // one-stage "definite-integral" dispatch incorrectly called the
+      // indefinite antiderivative path.
+      routedMode = 'multiple-integral';
+      enginePlain = parsed.contract;
+      const firstStage = parsed.stages[0];
+      routedIntegralPresentation = {
+        count: parsed.count,
+        latex: useMathLive && mfLive.value
+          ? mfLive.value
+          : parsedIntegralToLatex(parsed),
+        plain: plain,
+        variable: firstStage.variable,
+        lower: firstStage.lower,
+        upper: firstStage.upper,
+      };
+    } else if (currentMode === 'integral' && /^int(?:\s|$)/.test(plain)) {
+      // A written indefinite integral sign is display notation, not part of
+      // the integrand expected by the indefinite-integral operation.
+      enginePlain = plain
+        .replace(/^int\s*/, '')
+        .replace(/\s+d([a-zA-Z])\s*$/, '')
+        .trim();
+      routedMode = 'integral';
+    }
+
+    if (enginePlain !== mf.value) {
+      mf.value = enginePlain;
+      mf.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (modeEl.value !== routedMode) {
+      modeEl.value = routedMode;
+      modeEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  // Capture phase guarantees this normalization precedes the calculation
+  // engine's own Go-button listener, regardless of script load timing.
+  goBtn.addEventListener('click', routeIntegralNotation, true);
+
+  function initMathLive() {
+    if (useMathLive || fallbackActive || !mathliveAvailable()) return useMathLive;
+    useMathLive = true;
+    try {
+      if (window.MathfieldElement) {
+        window.MathfieldElement.soundsDirectory = null;
+        window.MathfieldElement.fontsDirectory =
+          'https://cdn.jsdelivr.net/npm/mathlive@0.104.0/dist/fonts';
+      }
+    } catch (_) {}
+    try { mfLive.smartMode = false; } catch (_) {}
+    try {
+      const defs = mfLive.inlineShortcuts || {};
+      const pruned = {};
+      ML_KEEP_SHORTCUTS.forEach(k => { if (defs[k]) pruned[k] = defs[k]; });
+      // MathLive's default "int" shortcut expands to "\int_{#?}^{#?}" (a
+      // template whose placeholders swallow everything typed next). Replace
+      // it with a bare "\int" so a following "_" / "^" attaches real bounds
+      // to the operator and chained "int_... int_..." input survives.
+      pruned['int'] = '\\int';
+      mfLive.inlineShortcuts = pruned;
+    } catch (_) {}
+    try { mfLive.mathVirtualKeyboardPolicy = 'manual'; } catch (_) {}
+    /* Suppress MathLive's tooltip bubbles (the dark "Toggle virtual
+       keyboard" pill is a [data-tooltip]::after pseudo-element inside the
+       math-field's shadow DOM, so document CSS can't reach it — inject a
+       style into the shadow root instead). The toggle button itself keeps
+       working; only the tooltip is hidden. */
+    try {
+      if (mfLive.shadowRoot && !mfLive.shadowRoot.getElementById('ml-no-tooltip')) {
+        const st = document.createElement('style');
+        st.id = 'ml-no-tooltip';
+        st.textContent =
+          '[data-tooltip]::after{ display:none !important; visibility:hidden !important; opacity:0 !important; }' +
+          '.ML__tooltip, .ML__tooltip *, .ML__tooltip-container .ML__tooltip-content{ display:none !important; visibility:hidden !important; }';
+        mfLive.shadowRoot.appendChild(st);
+      }
+    } catch (_) {}
+    try { mfLive.placeholder = '\\text{' + S('placeholder') + '}'; } catch (_) {
+      try { mfLive.placeholder = S('placeholder'); } catch (_) {}
+    }
+
+    mfLive.addEventListener('input', syncFromMathField);
+    mfLive.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        goBtn.click();
+      }
+    });
+    syncFromMathField();
+    return true;
+  }
+
+  /* ---------------- plain-text fallback (+ live KaTeX preview) ---------- */
+  function updateFallbackPreview() {
+    if (!fallbackActive) return;
+    const v = mf.value;
+    if (!v) { mfPreview.replaceChildren(); return; }
+    if (katexReady()) {
+      try { katex.render(plainToLatex(v), mfPreview, { throwOnError: false }); }
+      catch (_) { mfPreview.textContent = v; }
+    } else {
+      mfPreview.textContent = v;
+    }
+  }
+
+  function enableFallback() {
+    if (useMathLive || fallbackActive) return;
+    fallbackActive = true;
+    mfLive.hidden = true;
+    mf.type = 'text';
+    mf.placeholder = S('placeholderFallback');
+    mfPreview.hidden = false;
+    mf.addEventListener('input', updateFallbackPreview);
+    whenKatex(updateFallbackPreview);
+  }
+
+  (function watchMathLiveCdn() {
+    const tag = document.getElementById('mathlive-js');
+    if (tag) {
+      tag.addEventListener('load', () => initMathLive());
+      tag.addEventListener('error', () => enableFallback());
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        initMathLive();
+        // CDN hung without an error event: give up gracefully
+        setTimeout(() => { if (!useMathLive) enableFallback(); }, 8000);
+      });
+    } else {
+      initMathLive();
+      setTimeout(() => { if (!useMathLive) enableFallback(); }, 8000);
+    }
+  })();
+
+  /* ---------------- mode plumbing ---------------- */
+  const PRIMARY_MODES = ['auto', 'simplify', 'solve', 'derivative', 'integral', 'limit', 'tangent-line'];
+  const EXTRA_MODES = [
+    ['second-derivative', 'Second Derivative'],
+    ['partial', 'Partial'],
+    ['gradient', 'Gradient'],
+    ['implicit', 'Implicit'],
+    ['critical-points', 'Critical Points'],
+    ['taylor', 'Taylor'],
+    ['maclaurin', 'Maclaurin'],
+    ['laplace', 'Laplace'],
+    ['inverse-laplace', 'Inverse Laplace'],
+    ['definite-integral', 'Definite Integral'],
+    ['multiple-integral', 'Multiple Integral'],
+    ['laplace-ode', 'ODE (Laplace)'],
+    ['divergence', 'Divergence'],
+    ['curl', 'Curl'],
+    ['laplacian', 'Laplacian'],
+    ['matrix-det', 'Determinant'],
+    ['matrix-inv', 'Inverse'],
+    ['matrix-transpose', 'Transpose'],
+    ['matrix-rank', 'Rank'],
+    ['matrix-eigen', 'Eigenvalues'],
+  ];
+  // display order/grouping inside the See All panel; 'gradient' lives only
+  // in Vector Calculus so it is not duplicated with the flat list above
+  const SEE_ALL_GROUPS = [
+    ['', ['second-derivative', 'partial', 'implicit', 'critical-points', 'taylor',
+          'maclaurin', 'laplace', 'inverse-laplace', 'definite-integral',
+          'multiple-integral', 'laplace-ode']],
+    ['Vector Calculus', ['gradient', 'divergence', 'curl', 'laplacian']],
+    ['Matrices', ['matrix-det', 'matrix-inv', 'matrix-transpose', 'matrix-rank', 'matrix-eigen']],
+  ];
+
+  function setMode(mode) {
+    currentMode = mode;
+    modeEl.value = mode;
+    modeEl.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const isExtra = EXTRA_MODES.some(([name]) => name === mode);
+    document.querySelectorAll('#chip-row .chip[data-mode]').forEach(chip => {
+      chip.classList.toggle('active', chip.dataset.mode === mode);
+    });
+    seeAllBtn.classList.toggle('active', isExtra);
+    const extra = EXTRA_MODES.find(([name]) => name === mode);
+    seeAllBtn.innerHTML = isExtra
+      ? escapeHtml(modeLabel(extra[0])) + ' <span class="caret">&#9662;</span>'
+      : S('seeAll') + ' <span class="caret">&#9662;</span>';
+    seeAllGrid.querySelectorAll('.chip').forEach(chip => {
+      chip.classList.toggle('active', chip.dataset.mode === mode);
+    });
+    buildExampleChips(mode);
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function buildSeeAll() {
+    seeAllGrid.replaceChildren();
+    SEE_ALL_GROUPS.forEach(([groupTitle, names]) => {
+      const group = document.createElement('div');
+      group.className = 'see-all-group';
+      if (groupTitle) {
+        const head = document.createElement('p');
+        head.className = 'dropdown-title';
+        head.textContent = groupLabel(groupTitle);
+        group.appendChild(head);
+      }
+      const grid = document.createElement('div');
+      grid.className = 'dropdown-grid';
+      names.forEach(name => {
+        const entry = EXTRA_MODES.find(([n]) => n === name);
+        if (!entry) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.dataset.mode = name;
+        chip.classList.toggle('active', name === currentMode);
+        chip.textContent = modeLabel(name);
+        chip.addEventListener('click', () => {
+          closePortal();
+          setMode(name);
+        });
+        grid.appendChild(chip);
+      });
+      group.appendChild(grid);
+      seeAllGrid.appendChild(group);
+    });
+  }
+
+  document.querySelectorAll('#chip-row > .chip[data-mode]').forEach(chip => {
+    chip.addEventListener('click', () => setMode(chip.dataset.mode));
+  });
+  seeAllBtn.addEventListener('click', () => {
+    if (openPortal && openPortal.panel === seeAllPanel) { closePortal(); return; }
+    openPortalPanel(seeAllPanel, seeAllBtn);
+  });
+
+  /* ---------------- portaled overlay panels ----------------
+   * The card has overflow:hidden, which crops absolutely-positioned panels
+   * at ANY viewport size. On open, the panel is moved to <body> (a comment
+   * placeholder remembers its original slot) and laid out with
+   * position:fixed from the trigger button's rect, so it can never be
+   * clipped by the card or the viewport. On close it is moved back. */
+  let openPortal = null; // { panel, btn, placeholder }
+
+  function positionPortal(panel, btn) {
+    const r = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pw = panel.offsetWidth;
+    const ph = panel.offsetHeight;
+    const left = Math.max(8, Math.min(r.left, vw - pw - 8));
+    let top = r.bottom + 6;
+    // cap height: at most 60vh and never past the bottom edge
+    const maxH = Math.max(80, Math.min(vh * 0.6, vh - top - 16));
+    panel.style.maxHeight = maxH + 'px';
+    const shownH = Math.min(ph, maxH);
+    // flip above the button when it would overflow the bottom
+    if (top + shownH > vh - 8) {
+      const flipMaxH = Math.max(80, Math.min(vh * 0.6, r.top - 6 - 8));
+      panel.style.maxHeight = flipMaxH + 'px';
+      top = Math.max(8, r.top - 6 - Math.min(ph, flipMaxH));
+    }
+    panel.style.left = left + 'px';
+    panel.style.top = top + 'px';
+  }
+
+  function openPortalPanel(panel, btn) {
+    closePortal(); // single-open-panel exclusivity
+    const placeholder = document.createComment('portal-slot');
+    panel.parentNode.insertBefore(placeholder, panel);
+    document.body.appendChild(panel);
+    panel.classList.add('portal-open');
+    panel.hidden = false;
+    positionPortal(panel, btn);
+    btn.setAttribute('aria-expanded', 'true');
+    openPortal = { panel: panel, btn: btn, placeholder: placeholder };
+  }
+
+  function closePortal() {
+    if (!openPortal) return;
+    const p = openPortal;
+    openPortal = null;
+    p.panel.hidden = true;
+    p.panel.classList.remove('portal-open');
+    p.panel.style.left = '';
+    p.panel.style.top = '';
+    p.panel.style.maxHeight = '';
+    p.btn.setAttribute('aria-expanded', 'false');
+    if (p.placeholder.parentNode) {
+      p.placeholder.parentNode.insertBefore(p.panel, p.placeholder);
+      p.placeholder.remove();
+    }
+  }
+
+  // close on: outside pointerdown, Escape, resize, scroll outside the panel.
+  // Listeners live on document permanently but only act while a portal is
+  // open; the opening gesture can't trigger them because pointerdown fires
+  // before the click that opens the panel.
+  document.addEventListener('pointerdown', ev => {
+    if (!openPortal) return;
+    if (openPortal.panel.contains(ev.target) || openPortal.btn.contains(ev.target)) return;
+    closePortal();
+  }, true);
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') closePortal();
+  });
+  window.addEventListener('resize', () => closePortal());
+  window.addEventListener('wheel', ev => {
+    if (!openPortal) return;
+    if (openPortal.panel.contains(ev.target)) return; // scrolling inside is fine
+    closePortal();
+  }, { capture: true, passive: true });
+  window.addEventListener('touchmove', ev => {
+    if (!openPortal) return;
+    if (openPortal.panel.contains(ev.target)) return;
+    closePortal();
+  }, { capture: true, passive: true });
+
+  /* ---------------- cursor-aware insertion ---------------- */
+  const SQ = '□';
+  // MathLive mode: insert LaTeX templates with {#?} cursor placeholders.
+  // Fallback mode: insert the old plain-text templates at the caret in #mf.
+  function insertPad(btn) {
+    if (useMathLive && btn.ltpl) {
+      try {
+        const wasEmpty = !(mfLive.value || '').trim();
+        mfLive.focus();
+        // MathLive placeholder order is top-to-bottom (upper bound first),
+        // Tab / moveToNextPlaceholder walks through the rest
+        mfLive.insert(btn.ltpl, { focus: true, selectionMode: 'placeholder' });
+        syncFromMathField();
+        // matrix literals ('[[...]]') and \mathrm{...} command words can't
+        // be expressed by the bridge translator; write the exact contract
+        // string when the template is the whole input. Deferred one tick so
+        // it lands after MathLive's own async input event for the insert.
+        if (btn.plain != null && wasEmpty) {
+          setTimeout(() => {
+            mf.value = btn.plain;
+            mf.dispatchEvent(new Event('input', { bubbles: true }));
+          }, 0);
+        }
+        return;
+      } catch (_) { /* fall through to plain insertion */ }
+    }
+    insertTemplate(btn.tpl);
+  }
+
+  // Templates use "□" as the cursor placeholder (fallback mode).
+  function insertTemplate(tpl) {
+    const start = mf.selectionStart != null ? mf.selectionStart : mf.value.length;
+    const end = mf.selectionEnd != null ? mf.selectionEnd : mf.value.length;
+    const markerAt = tpl.indexOf(SQ);
+    const text = markerAt >= 0 ? tpl.replace(SQ, '') : tpl;
+    mf.value = mf.value.slice(0, start) + text + mf.value.slice(end);
+    const cursor = start + (markerAt >= 0 ? markerAt : text.length);
+    mf.focus();
+    mf.setSelectionRange(cursor, cursor);
+    mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /* ---------------- pad definitions ----------------
+   * dl:   display LaTeX rendered on the button with katex.render
+   * ltpl: LaTeX inserted into the math-field ({#?} = cursor placeholder)
+   * tpl:  plain-text template for fallback mode (□ = cursor placeholder)
+   * fb:   fallback button label if KaTeX is unavailable */
+  const PADS = {
+    basic: {
+      cls: '',
+      buttons: [
+        // row 1
+        { dl: '\\square^2', ltpl: '^{2}', tpl: '^2', fb: '&#9633;<sup>2</sup>', title: 'Square' },
+        { dl: 'x^\\square', ltpl: '^{#?}', tpl: '^□', fb: 'x<sup>&#9633;</sup>', title: 'Power' },
+        { dl: '\\sqrt{\\square}', ltpl: '\\sqrt{#?}', tpl: 'sqrt(□)', fb: '&radic;&#9633;', title: 'Square root' },
+        { dl: '\\sqrt[\\square]{\\square}', ltpl: '\\sqrt[#?]{#?}', tpl: '^(1/□)', fb: '<sup>&#9633;</sup>&radic;', title: 'Nth root' },
+        { dl: '\\frac{\\square}{\\square}', ltpl: '\\frac{#?}{}', tpl: '(□)/()', fb: '<span class="frac">&#9633;<hr>&#9633;</span>', title: 'Fraction' },
+        { dl: '\\log_{\\square}', ltpl: '\\log(#?)', tpl: 'log(□)', fb: 'log<sub>&#9633;</sub>', title: 'Logarithm' },
+        { dl: '\\pi', ltpl: '\\pi', tpl: 'pi', fb: '&pi;', title: 'Pi' },
+        { dl: '\\theta', ltpl: '\\theta', tpl: 'theta', fb: '&theta;', title: 'Theta' },
+        { dl: '\\infty', ltpl: '\\infty', tpl: 'inf', fb: '&infin;', title: 'Infinity' },
+        { dl: '\\int', ltpl: '\\int #? dx', tpl: 'int □ dx', fb: '&int;', title: 'Integral' },
+        { dl: '\\frac{d}{dx}', ltpl: '\\frac{d}{dx}#?', tpl: 'd/dx □', fb: '<span class="frac">d<hr>dx</span>', title: 'Derivative' },
+        // row 2
+        { dl: '\\ge', ltpl: '\\ge', tpl: '>=', fb: '&ge;', title: 'Greater than or equal' },
+        { dl: '\\le', ltpl: '\\le', tpl: '<=', fb: '&le;', title: 'Less than or equal' },
+        { dl: '\\cdot', ltpl: '\\cdot', tpl: '*', fb: '&middot;', title: 'Multiply' },
+        { dl: '\\div', ltpl: '\\div', tpl: '/', fb: '&divide;', title: 'Divide' },
+        { dl: 'x^\\circ', ltpl: '^{\\circ}', tpl: '*(pi/180)', fb: 'x&deg;', title: 'Degrees to radians' },
+        { dl: '(\\square)', ltpl: '(#?)', tpl: '(□)', fb: '(&#9633;)', title: 'Parentheses' },
+        { dl: '\\left|\\square\\right|', ltpl: '\\left|#?\\right|', tpl: 'abs(□)', fb: '|&#9633;|', title: 'Absolute value' },
+        { dl: 'f(x)', ltpl: 'f(#?)', tpl: '(□)', fb: 'f(x)', title: 'Function of x' },
+        { dl: '\\ln', ltpl: '\\ln(#?)', tpl: 'ln(□)', fb: 'ln', title: 'Natural log' },
+        { dl: 'e^\\square', ltpl: 'e^{#?}', tpl: 'e^□', fb: 'e<sup>&#9633;</sup>', title: 'Exponential' },
+        // row 3
+        { dl: "(\\square)'", ltpl: '\\frac{d}{dx}\\left(#?\\right)', tpl: 'd/dx (□)', fb: '(&#9633;)&prime;', title: 'Derivative of' },
+        { dl: '\\frac{\\partial}{\\partial x}', ltpl: '\\frac{\\partial}{\\partial x}#?', tpl: 'partial □ wrt x', fb: '<span class="frac">&part;<hr>&part;x</span>', title: 'Partial derivative' },
+        { dl: '\\int_{\\square}^{\\square}', ltpl: '\\int_{#?}^{#?}#? dx', tpl: 'int_□^  dx', fb: '&int;<sub>&#9633;</sub><sup>&#9633;</sup>', title: 'Definite integral' },
+        { dl: '\\lim_{x\\to\\square}', ltpl: '\\lim_{x\\to #?}', tpl: 'lim x->□ ', fb: 'lim', title: 'Limit' },
+        { dl: '\\sum', ltpl: '\\sum #? from k=1 to ', tpl: 'sum □ from k=1 to ', fb: '&sum;', title: 'Summation' },
+        { dl: '\\sin', ltpl: '\\sin(#?)', tpl: 'sin(□)', fb: 'sin', title: 'Sine' },
+        { dl: '\\cos', ltpl: '\\cos(#?)', tpl: 'cos(□)', fb: 'cos', title: 'Cosine' },
+        { dl: '\\tan', ltpl: '\\tan(#?)', tpl: 'tan(□)', fb: 'tan', title: 'Tangent' },
+        { dl: '\\cot', ltpl: '\\cot(#?)', tpl: 'cot(□)', fb: 'cot', title: 'Cotangent' },
+        { dl: '\\csc', ltpl: '\\csc(#?)', tpl: 'csc(□)', fb: 'csc', title: 'Cosecant' },
+        { dl: '\\sec', ltpl: '\\sec(#?)', tpl: 'sec(□)', fb: 'sec', title: 'Secant' },
+      ],
+    },
+    greek: {
+      cls: 'greek',
+      buttons: ['alpha', 'beta', 'gamma', 'theta', 'lambda', 'mu', 'pi', 'sigma', 'phi', 'omega']
+        .map(name => ({ dl: '\\' + name, ltpl: '\\' + name, tpl: name, fb: name, title: 'Insert ' + name })),
+    },
+    'greek-up': {
+      cls: 'greek',
+      // KaTeX has no \Alpha-style glyphs identical to Latin capitals:
+      // render the Latin letter (typographically correct) but insert the name.
+      buttons: [
+        ['Alpha', '\\mathrm{A}', 'Alpha'], ['Beta', '\\mathrm{B}', 'Beta'], ['Gamma', '\\Gamma', '\\Gamma'],
+        ['Theta', '\\Theta', '\\Theta'], ['Lambda', '\\Lambda', '\\Lambda'], ['Mu', '\\mathrm{M}', 'Mu'],
+        ['Pi', '\\Pi', '\\Pi'], ['Sigma', '\\Sigma', '\\Sigma'],
+        ['Phi', '\\Phi', '\\Phi'], ['Omega', '\\Omega', '\\Omega'],
+      ].map(([name, dl, ltpl]) => ({ dl, ltpl, tpl: name, fb: name, title: 'Insert ' + name })),
+    },
+    trig: {
+      cls: 'trig',
+      buttons: ['sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+                'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh']
+        .map(fn => ({ dl: '\\' + fn, ltpl: '\\' + fn + '(#?)', tpl: fn + '(□)', fb: fn, title: fn })),
+    },
+    calc: {
+      cls: 'calc',
+      buttons: [
+        { dl: '\\int', ltpl: '\\int #? dx', tpl: 'int □ dx', fb: '&int;', title: 'Indefinite integral' },
+        { dl: '\\int_{\\square}^{\\square}', ltpl: '\\int_{#?}^{#?}#? dx', tpl: 'int_□^  dx', fb: '&int;<sub>&#9633;</sub><sup>&#9633;</sup>', title: 'Definite integral' },
+        { dl: '\\iint_{\\square}^{\\square}', ltpl: '\\int_{#?}^{#?}\\int_{#?}^{#?}#? dy dx', tpl: 'int_□^ int_^  dy dx', fb: '&int;&int;', title: 'Double integral' },
+        { dl: '\\frac{d}{dx}', ltpl: '\\frac{d}{dx}#?', tpl: 'd/dx □', fb: '<span class="frac">d<hr>dx</span>', title: 'Derivative' },
+        { dl: '\\frac{\\partial}{\\partial x}', ltpl: '\\frac{\\partial}{\\partial x}#?', tpl: 'partial □ wrt x', fb: '<span class="frac">&part;<hr>&part;x</span>', title: 'Partial derivative' },
+        { dl: '\\lim_{x\\to\\square}', ltpl: '\\lim_{x\\to #?}', tpl: 'lim x->□ ', fb: 'lim', title: 'Limit' },
+        { dl: '\\sum', ltpl: '\\sum #?', tpl: 'sum □', fb: '&sum;', title: 'Summation' },
+        { dl: '\\mathrm{taylor}', ltpl: '\\mathrm{taylor}\\ #?\\ \\mathrm{at}\\ 0\\ \\mathrm{order}\\ 5', tpl: 'taylor □ at 0 order 5', fb: 'taylor', title: 'Taylor series' },
+      ],
+    },
+    /* x□∇ — advanced operators & vector calculus */
+    calc2: {
+      cls: 'calc',
+      buttons: [
+        { dl: '\\nabla f', ltpl: '\\nabla #?', tpl: 'gradient □', fb: '&nabla;f', title: 'Gradient' },
+        { dl: '\\nabla^{2} f', ltpl: '\\mathrm{laplacian}\\ #?', tpl: 'laplacian □', fb: '&nabla;<sup>2</sup>f', title: 'Laplacian', plain: 'laplacian' },
+        { dl: '\\nabla\\cdot\\mathbf{F}', ltpl: '\\mathrm{div}\\ (#?', tpl: 'div (□', fb: '&nabla;&middot;F', title: 'Divergence', plain: 'div (' },
+        { dl: '\\nabla\\times\\mathbf{F}', ltpl: '\\mathrm{curl}\\ (#?', tpl: 'curl (□', fb: '&nabla;&times;F', title: 'Curl', plain: 'curl (' },
+        { dl: '\\frac{\\partial}{\\partial x}', ltpl: '\\frac{\\partial}{\\partial x}#?', tpl: 'partial □ wrt x', fb: '<span class="frac">&part;<hr>&part;x</span>', title: 'Partial derivative' },
+        { dl: '\\frac{\\partial^{2}}{\\partial x\\,\\partial y}', ltpl: '\\partial\\ #?\\ \\mathrm{wrt}\\ x,y', tpl: 'partial □ wrt x,y', fb: '<span class="frac">&part;<sup>2</sup><hr>&part;x&part;y</span>', title: 'Mixed second partial', plain: 'partial  wrt x,y' },
+        { dl: '\\frac{\\partial y}{\\partial x}', ltpl: '\\mathrm{implicit}\\ #?', tpl: 'implicit □', fb: '<span class="frac">&part;y<hr>&part;x</span>', title: 'Implicit differentiation' },
+        { dl: '\\mathrm{crit}', ltpl: '\\mathrm{critical}\\ #?', tpl: 'critical □', fb: 'crit', title: 'Critical points' },
+      ],
+    },
+    /* ▦ — matrix entry & linear algebra
+     * The bracket/I₃ templates carry `plain`: the bridge translator drops
+     * literal '[' ']' groups, so when the field was empty the exact contract
+     * string is written into #mf after insertion. */
+    matrix: {
+      cls: 'matrix',
+      buttons: [
+        { dl: '\\left[\\begin{matrix}\\square&\\square\\\\\\square&\\square\\end{matrix}\\right]', ltpl: '[[#?,#?],[#?,#?]]', tpl: '[[□,],[,]]', fb: '[&#9633;,&#9633;]', title: 'Matrix brackets', plain: '[[,],[,]]' },
+        { dl: '\\det', ltpl: '\\det\\ #?', tpl: 'det □', fb: 'det', title: 'Determinant' },
+        { dl: 'A^{-1}', ltpl: '\\mathrm{inv}\\ #?', tpl: 'inv □', fb: 'A<sup>-1</sup>', title: 'Inverse', plain: 'inv' },
+        { dl: 'A^{T}', ltpl: '\\mathrm{transpose}\\ #?', tpl: 'transpose □', fb: 'A<sup>T</sup>', title: 'Transpose', plain: 'transpose' },
+        { dl: '\\mathrm{rank}', ltpl: '\\mathrm{rank}\\ #?', tpl: 'rank □', fb: 'rank', title: 'Rank', plain: 'rank' },
+        { dl: '\\lambda', ltpl: '\\mathrm{eigen}\\ #?', tpl: 'eigen □', fb: '&lambda;', title: 'Eigenvalues', plain: 'eigen' },
+        { dl: '\\cdot', ltpl: '\\cdot', tpl: '*', fb: '&middot;', title: 'Multiply' },
+        { dl: '+', ltpl: '+', tpl: '+', fb: '+', title: 'Add' },
+        { dl: '-', ltpl: '-', tpl: '-', fb: '&minus;', title: 'Subtract' },
+        { dl: '2A', ltpl: '2\\cdot', tpl: '2*', fb: '2A', title: 'Scalar multiple' },
+        { dl: 'I_{3}', ltpl: '[[1,0,0],[0,1,0],[0,0,1]]', tpl: '[[1,0,0],[0,1,0],[0,0,1]]', fb: 'I<sub>3</sub>', title: '3×3 identity', plain: '[[1,0,0],[0,1,0],[0,0,1]]' },
+      ],
+    },
+  };
+
+  const PLACEHOLDER_TABS = {
+    rel: { glyph: '&ge; &divide; &rarr;', note: 'Relations, arrows and logic symbols' },
+    chem: { glyph: 'H&#8322;O', note: 'Chemistry notation' },
+    sci: { glyph: '&#129518;', note: 'Scientific constants and units' },
+  };
+
+  function buildPads() {
+    padPanes.replaceChildren();
+    Object.keys(PADS).forEach(key => {
+      const def = PADS[key];
+      const pane = document.createElement('div');
+      pane.className = 'pad-pane';
+      pane.dataset.tab = key;
+      pane.hidden = key !== 'basic';
+      const grid = document.createElement('div');
+      grid.className = 'pad-grid' + (def.cls ? ' ' + def.cls : '');
+      def.buttons.forEach(btn => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'pbtn';
+        el.title = btn.title || '';
+        el.innerHTML = btn.fb;           // safe text label until KaTeX arrives
+        if (btn.dl) el.dataset.dl = btn.dl;
+        // keep the caret in the input: don't let the pad button steal focus first
+        el.addEventListener('mousedown', ev => ev.preventDefault());
+        el.addEventListener('click', () => insertPad(btn));
+        grid.appendChild(el);
+      });
+      pane.appendChild(grid);
+      padPanes.appendChild(pane);
+    });
+    Object.entries(PLACEHOLDER_TABS).forEach(([key, info]) => {
+      const pane = document.createElement('div');
+      pane.className = 'pad-pane';
+      pane.dataset.tab = key;
+      pane.hidden = true;
+      pane.innerHTML =
+        '<div class="pad-placeholder">' +
+          '<span class="glyph">' + info.glyph + '</span>' +
+          '<p>' + escapeHtml(S('note.' + key)) + '</p>' +
+          '<small>' + escapeHtml(S('comingSoon')) + '</small>' +
+        '</div>';
+      padPanes.appendChild(pane);
+    });
+  }
+
+  /* render every pad label with KaTeX once the library is ready;
+     if KaTeX never arrives the buttons keep their text labels */
+  function renderPadLabels() {
+    if (!katexReady()) return;
+    document.querySelectorAll('.pbtn[data-dl]').forEach(el => {
+      try {
+        katex.render(el.dataset.dl, el, { throwOnError: false });
+      } catch (_) { /* keep the fallback label */ }
+    });
+    document.querySelectorAll('.ex-text[data-latex]').forEach(el => {
+      try {
+        katex.render(el.dataset.latex, el, { throwOnError: false });
+      } catch (_) { /* keep the plain text */ }
+    });
+  }
+
+  document.getElementById('tab-strip').addEventListener('click', ev => {
+    const tab = ev.target.closest('.tab');
+    if (!tab) return;
+    document.querySelectorAll('#tab-strip .tab').forEach(t => t.classList.toggle('active', t === tab));
+    padPanes.querySelectorAll('.pad-pane').forEach(pane => {
+      pane.hidden = pane.dataset.tab !== tab.dataset.tab;
+    });
+  });
+
+  /* ---------------- examples ----------------
+   * Each example keeps its exact working engine string (plain) plus a
+   * hand-written LaTeX form (latex) shown in the math-field. */
+  const MODE_EXAMPLES = {
+    'auto': [
+      { label: 'auto-detect double integral', latex: '\\int_{0}^{2\\pi}\\int_{0}^{3}\\cos(\\ln(x))\\,dy\\,dx', plain: 'int_0^(2pi) int_0^3 cos(ln(x)) dy dx', mode: 'auto' },
+      { label: 'simplify conjugates', latex: '(3-\\sqrt{7})(3+\\sqrt{7})', plain: '(3-sqrt(7))(3+sqrt(7))', mode: 'simplify' },
+      { label: 'differentiate a product', latex: 'x^{2}\\cdot\\sin(x)', plain: 'x^2*sin(x)', mode: 'derivative' },
+      { label: 'integrate exactly', latex: '\\int_{0}^{\\pi}\\sin(x)\\,dx', plain: 'int_0^pi sin(x) dx', mode: 'integral' },
+      { label: 'solve a quadratic', latex: 'x^{2}-5x+6=0', plain: 'x^2-5x+6=0', mode: 'solve' },
+      { label: 'evaluate a limit', latex: '\\lim_{x\\to 0}\\frac{\\sin(x)}{x}', plain: 'lim x->0 sin(x)/x', mode: 'limit' },
+      { label: 'gradient at a point', latex: '\\mathrm{gradient}\\ \\sqrt{x^{2}+2y^{2}}\\ \\mathrm{at}\\ (2,2)', plain: 'gradient sqrt(x^2+2y^2) at (2,2)', mode: 'gradient' },
+      { label: 'matrix multiply', latex: '[[1,2],[3,4]]\\cdot[[5,6],[7,8]]', plain: '[[1,2],[3,4]] * [[5,6],[7,8]]', mode: 'auto' },
+    ],
+    'simplify': [
+      { label: 'combine like terms', latex: '2x+3x-4', plain: '2x+3x-4' },
+      { label: 'difference of squares', latex: '(3-\\sqrt{7})(3+\\sqrt{7})', plain: '(3-sqrt(7))(3+sqrt(7))' },
+      { label: 'expand shifted conjugates', latex: '(x-(3+\\sqrt{13}))(x-(3-\\sqrt{13}))', plain: '(x-(3+sqrt(13)))(x-(3-sqrt(13)))' },
+    ],
+    'derivative': [
+      { label: 'product rule', latex: 'x^{2}\\cdot\\sin(x)', plain: 'x^2*sin(x)' },
+      { label: 'quotient rule', latex: '\\frac{x^{2}+1}{x-1}', plain: '(x^2+1)/(x-1)' },
+      { label: 'chain rule', latex: '\\sin(x^{2}+3x)', plain: 'sin(x^2+3x)' },
+    ],
+    'integral': [
+      { label: 'indefinite integral', latex: 'x^{2}+\\sin(x)', plain: 'x^2+sin(x)' },
+      { label: 'definite integral', latex: '\\int_{0}^{\\pi}\\sin(x)\\,dx', plain: 'int_0^pi sin(x) dx' },
+      { label: 'multiple integral', latex: '\\int_{0}^{2\\pi}\\int_{0}^{3}\\cos(\\ln(x+2y))\\,dy\\,dx', plain: 'int_0^(2pi) int_0^3 cos(ln(x+2y)) dy dx' },
+    ],
+    'solve': [
+      { label: 'linear equation', latex: '3x+2=x+10', plain: '3x+2=x+10' },
+      { label: 'factorable quadratic', latex: 'x^{2}-5x+6=0', plain: 'x^2-5x+6=0' },
+      { label: 'irrational roots', latex: 'x^{2}-5x+6=x+10', plain: 'x^2-5x+6=x+10' },
+    ],
+    'limit': [
+      { label: 'removable singularity', latex: '\\lim_{x\\to 2}\\frac{x^{2}-4}{x-2}', plain: 'lim x->2 (x^2-4)/(x-2)' },
+      { label: 'trigonometric limit', latex: '\\lim_{x\\to 0}\\frac{\\sin(x)}{x}', plain: 'lim x->0 sin(x)/x' },
+      { label: 'infinite limit', latex: '\\lim_{x\\to \\infty}\\frac{1}{x}', plain: 'lim x->inf 1/x' },
+    ],
+    'second-derivative': [
+      { label: 'polynomial curvature', latex: 'x^{5}-3x^{2}', plain: 'x^5-3x^2' },
+      { label: 'trigonometric curvature', latex: '\\sin(x)+\\cos(x)', plain: 'sin(x)+cos(x)' },
+    ],
+    'partial': [
+      { label: 'partial with respect to x', latex: 'x^{2}\\cdot y+y^{3}', plain: 'x^2*y+y^3' },
+      { label: 'partial with respect to y', latex: '\\frac{d}{dy}\\left(x^{2}\\cdot y+y^{3}\\right)', plain: 'd/dy (x^2*y+y^3)', mode: 'auto' },
+    ],
+    'gradient': [
+      { label: 'gradient at a point', latex: '\\mathrm{gradient}\\ \\sqrt{x^{2}+2y^{2}}\\ \\mathrm{at}\\ (2,2)', plain: 'gradient sqrt(x^2+2y^2) at (2,2)' },
+      { label: 'three-variable gradient', latex: '\\mathrm{gradient}\\ x^{2}\\cdot y+\\sin(z)', plain: 'gradient x^2*y+sin(z)' },
+    ],
+    'critical-points': [
+      { label: 'cubic critical points', latex: 'x^{3}-3x+1', plain: 'x^3-3x+1' },
+      { label: 'quadratic minimum', latex: 'x^{2}-4x+1', plain: 'x^2-4x+1' },
+    ],
+    'tangent-line': [
+      { label: 'polynomial at x = 0', latex: '\\mathrm{tangent}\\ x^{3}-3x+1\\ \\mathrm{at}\\ 0', plain: 'tangent x^3-3x+1 at 0' },
+      { label: 'sine at x = 0', latex: '\\mathrm{tangent}\\ \\sin(x)\\ \\mathrm{at}\\ 0', plain: 'tangent sin(x) at 0' },
+    ],
+    'taylor': [
+      { label: 'sine about zero', latex: '\\sin(x)', plain: 'sin(x)' },
+      { label: 'exponential about zero', latex: 'e^{x}', plain: 'e^x' },
+    ],
+    'maclaurin': [
+      { label: 'cosine series', latex: '\\cos(x)', plain: 'cos(x)' },
+      { label: 'logarithm series', latex: '\\ln(1+x)', plain: 'ln(1+x)' },
+    ],
+    'laplace': [
+      { label: 'exponential transform', latex: 'e^{-2t}', plain: 'e^(-2t)' },
+      { label: 'trigonometric power', latex: 'e^{-2t}\\cdot\\sin(t)^{2}', plain: 'e^(-2t)*sin(t)^2' },
+    ],
+    'inverse-laplace': [
+      { label: 'shifted reciprocal', latex: '\\frac{1}{s-3}', plain: '1/(s-3)' },
+      { label: 'quadratic denominator', latex: '\\frac{2}{s^{2}+4}', plain: '2/(s^2+4)' },
+    ],
+    'definite-integral': [
+      { label: 'area under sine', latex: '\\int_{0}^{\\pi}\\sin(x)\\,dx', plain: 'int_0^pi sin(x) dx' },
+      { label: 'improper integral', latex: '\\int_{0}^{\\infty}e^{-x}\\,dx', plain: 'int_0^inf e^(-x) dx' },
+    ],
+    'multiple-integral': [
+      { label: 'iterated integral', latex: '\\int_{0}^{3}\\int_{0}^{2}x\\cdot y\\,dy\\,dx', plain: 'int_0^3 int_0^2 x*y dy dx' },
+      { label: 'trigonometric region', latex: '\\int_{0}^{2\\pi}\\int_{0}^{3}\\cos(\\ln(x))\\,dy\\,dx', plain: 'int_0^(2pi) int_0^3 cos(ln(x)) dy dx' },
+    ],
+    'laplacian': [
+      { label: 'laplacian of f(x,y)', latex: '\\mathrm{laplacian}\\ x^{2}\\cdot y+y^{3}', plain: 'laplacian x^2*y + y^3' },
+    ],
+    'divergence': [
+      { label: 'divergence of F', latex: '\\mathrm{div}\\ (x\\cdot y,\\ y\\cdot z,\\ z\\cdot x)', plain: 'div (x*y, y*z, z*x)' },
+    ],
+    'curl': [
+      { label: 'curl of F', latex: '\\mathrm{curl}\\ (x\\cdot y,\\ y\\cdot z,\\ z\\cdot x)', plain: 'curl (x*y, y*z, z*x)' },
+    ],
+    'matrix-det': [
+      { label: '2×2 determinant', latex: '\\mathrm{det}\\ [[1,2],[3,4]]', plain: 'det [[1,2],[3,4]]' },
+    ],
+    'matrix-inv': [
+      { label: '2×2 inverse', latex: '\\mathrm{inv}\\ [[2,1],[1,1]]', plain: 'inv [[2,1],[1,1]]' },
+    ],
+    'matrix-transpose': [
+      { label: 'transpose of a matrix', latex: '\\mathrm{transpose}\\ [[1,2],[3,4]]', plain: 'transpose [[1,2],[3,4]]' },
+    ],
+    'matrix-rank': [
+      { label: 'rank of a 2×3 matrix', latex: '\\mathrm{rank}\\ [[1,2,3],[4,5,6]]', plain: 'rank [[1,2,3],[4,5,6]]' },
+    ],
+    'matrix-eigen': [
+      { label: '2×2 eigenvalues', latex: '\\mathrm{eigen}\\ [[2,1],[1,2]]', plain: 'eigen [[2,1],[1,2]]' },
+    ],
+    'sums': [
+      { label: 'sum of the first 10 integers', latex: '\\sum_{k=1}^{10} k', plain: 'sum k from k=1 to 10', mode: 'auto' },
+      { label: 'sum of squares up to 5', latex: '\\sum_{k=1}^{5} k^{2}', plain: 'sum k^2 from k=1 to 5', mode: 'auto' },
+      { label: 'geometric sum of powers of 2', latex: '\\sum_{k=0}^{4} 2^{k}', plain: 'sum 2^k from k=0 to 4', mode: 'auto' },
+    ],
+    'laplace-ode': [
+      { label: 'simple harmonic IVP', latex: "\\mathrm{ode}\\ y''+y=0,\\ y(0)=1,\\ y'(0)=0", plain: "ode y''+y = 0, y(0)=1, y'(0)=0" },
+      { label: 'damped IVP', latex: "\\mathrm{ode}\\ y''+2y'+y=0,\\ y(0)=1,\\ y'(0)=0", plain: "ode y''+2y'+y = 0, y(0)=1, y'(0)=0" },
+    ],
+  };
+
+  const MODE_LABELS = {
+    'auto': 'Auto detection', 'simplify': 'Simplify', 'derivative': 'Derivative',
+    'integral': 'Integral', 'solve': 'Solve for x', 'limit': 'Limit',
+    'second-derivative': 'Second Derivative', 'partial': 'Partial', 'gradient': 'Gradient',
+    'critical-points': 'Critical Points', 'tangent-line': 'Tangent Line', 'taylor': 'Taylor',
+    'maclaurin': 'Maclaurin', 'laplace': 'Laplace', 'inverse-laplace': 'Inverse Laplace',
+    'definite-integral': 'Definite Integral', 'multiple-integral': 'Multiple Integral',
+    'laplace-ode': 'ODE (Laplace)', 'implicit': 'Implicit',
+    'divergence': 'Divergence', 'curl': 'Curl', 'laplacian': 'Laplacian',
+    'matrix-det': 'Determinant', 'matrix-inv': 'Inverse', 'matrix-transpose': 'Transpose',
+    'matrix-rank': 'Rank', 'matrix-eigen': 'Eigenvalues', 'sums': 'Sums',
+  };
+
+  const EXAMPLE_TREE_MODES = [
+    'auto', 'simplify', 'derivative', 'integral', 'solve', 'limit',
+    'second-derivative', 'partial', 'gradient', 'critical-points', 'tangent-line',
+    'taylor', 'maclaurin', 'laplace', 'inverse-laplace',
+    'definite-integral', 'multiple-integral', 'sums', 'laplace-ode',
+    'laplacian', 'divergence', 'curl',
+    'matrix-det', 'matrix-inv', 'matrix-transpose', 'matrix-rank', 'matrix-eigen',
+  ];
+
+  const VISIBLE_EXAMPLE_LIMIT = 3;
+
+  function setInputAndGo(example) {
+    if (useMathLive) {
+      try {
+        mfLive.setValue(example.latex);
+      } catch (_) {
+        try { mfLive.value = example.latex; } catch (_) {}
+      }
+      syncFromMathField();       // bridge: hidden #mf + input event (contract)
+      // matrix literals can't survive the LaTeX->plain translation; when the
+      // translated text differs from the authored contract string, write the
+      // exact contract string (plain) so the engine always receives it
+      if (example.plain && mf.value !== example.plain) {
+        mf.value = example.plain;
+        mf.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      mfLive.focus();
+    } else {
+      mf.value = example.plain;
+      mf.dispatchEvent(new Event('input', { bubbles: true }));
+      mf.focus();
+    }
+  }
+
+  function runExample(example, fallbackMode) {
+    setMode(example.mode || fallbackMode || currentMode);
+    setInputAndGo(example);
+    goBtn.click(); // engine computes; disabled until ready (contract)
+  }
+
+  function buildExampleChips(mode) {
+    const examples = MODE_EXAMPLES[mode] || MODE_EXAMPLES.auto;
+    exampleChips.replaceChildren();
+    examples.slice(0, VISIBLE_EXAMPLE_LIMIT).forEach(example => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'example-chip';
+      chip.textContent = exLabel(example);
+      chip.title = example.plain;
+      chip.addEventListener('click', () => runExample(example, mode));
+      exampleChips.appendChild(chip);
+    });
+  }
+
+  function buildExamplesTree() {
+    examplesTree.replaceChildren();
+    EXAMPLE_TREE_MODES.forEach(name => {
+      const examples = MODE_EXAMPLES[name];
+      if (!examples || !examples.length) return;
+      const group = document.createElement('details');
+      group.className = 'ex-group';
+      group.dataset.mode = name;
+      const summary = document.createElement('summary');
+      summary.innerHTML =
+        '<span>' + escapeHtml(modeLabel(name)) +
+        ' <span class="ex-count">' + examples.length + '</span></span>';
+      const items = document.createElement('div');
+      items.className = 'ex-items';
+      examples.forEach(example => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'ex-item';
+        item.innerHTML =
+          '<span class="ex-label">' + escapeHtml(exLabel(example)) + '</span>' +
+          '<span class="ex-text" data-latex="' + escapeHtml(example.latex) + '">' +
+            escapeHtml(example.plain) + '</span>';
+        item.addEventListener('click', () => {
+          closeExamplesPanel();
+          runExample(example, name);
+        });
+        items.appendChild(item);
+      });
+      group.append(summary, items);
+      // accordion: one group open at a time
+      group.addEventListener('toggle', () => {
+        if (!group.open) return;
+        examplesTree.querySelectorAll('.ex-group[open]').forEach(other => {
+          if (other !== group) other.open = false;
+        });
+      });
+      examplesTree.appendChild(group);
+    });
+  }
+
+  function closeExamplesPanel() {
+    if (openPortal && openPortal.panel === examplesPanel) closePortal();
+    else { examplesPanel.hidden = true; moreExamplesBtn.setAttribute('aria-expanded', 'false'); }
+  }
+  moreExamplesBtn.addEventListener('click', () => {
+    if (openPortal && openPortal.panel === examplesPanel) { closePortal(); return; }
+    const selected = examplesTree.querySelector('.ex-group[data-mode="' + currentMode + '"]')
+      || examplesTree.querySelector('.ex-group');
+    if (selected) selected.open = true;
+    openPortalPanel(examplesPanel, moreExamplesBtn);
+  });
+
+  /* ---------------- Enter = Go (contract; fallback path) ---------------- */
+  mf.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      goBtn.click();
+    }
+  });
+
+  /* ---------------- init ---------------- */
+  buildPads();
+  buildSeeAll();
+  buildExampleChips('auto');
+  buildExamplesTree();
+  whenKatex(renderPadLabels);
+  initI18n();
+})();
+</script>
+
+<!-- calculation engine -->
+<div id="app" hidden></div>
+<script>window.__APP_WASM_URL__ = "main.wasm";</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
