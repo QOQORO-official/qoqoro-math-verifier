@@ -1,0 +1,623 @@
+\begin{thebibliography}{60}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Misc
+\bibitem[{Abdin et~al.(2024)Abdin, Aneja, Behl, Bubeck, Eldan, Gunasekar,
+  Harrison, Hewett, Javaheripi, Kauffmann, Lee, Lee et~al.}]{abdin2024phi}
+\bibinfo{author}{Abdin, M.}, \bibinfo{author}{Aneja, J.},
+  \bibinfo{author}{Behl, H.}, \bibinfo{author}{Bubeck, S.},
+  \bibinfo{author}{Eldan, R.}, \bibinfo{author}{Gunasekar, S.},
+  \bibinfo{author}{Harrison, M.}, \bibinfo{author}{Hewett, R.J.},
+  \bibinfo{author}{Javaheripi, M.}, \bibinfo{author}{Kauffmann, P.},
+  \bibinfo{author}{Lee, J.R.}, \bibinfo{author}{Lee, Y.T.}, et~al.,
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Phi-4 Technical Report}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2412.08905},
+  \href{http://arxiv.org/abs/2412.08905}{{\tt arXiv:2412.08905}}.
+%Type = Misc
+\bibitem[{Baumgartner and McGinness(2025)}]{baumgartner2025the}
+\bibinfo{author}{Baumgartner, P.}, \bibinfo{author}{McGinness, L.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{The AlphaPhysics Term Rewriting System for Marking
+  Algebraic Expressions in Physics Exams}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2507.18337},
+  \href{http://arxiv.org/abs/2507.18337}{{\tt arXiv:2507.18337}}.
+%Type = Misc
+\bibitem[{Belcak et~al.(2025)Belcak, Heinrich, Diao, Fu, Dong, Muralidharan,
+  Lin and Molchanov}]{belcak2025small}
+\bibinfo{author}{Belcak, P.}, \bibinfo{author}{Heinrich, G.},
+  \bibinfo{author}{Diao, S.}, \bibinfo{author}{Fu, Y.}, \bibinfo{author}{Dong,
+  X.}, \bibinfo{author}{Muralidharan, S.}, \bibinfo{author}{Lin, Y.C.},
+  \bibinfo{author}{Molchanov, P.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Small Language Models are the Future of Agentic
+  AI}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2506.02153},
+  \href{http://arxiv.org/abs/2506.02153}{{\tt arXiv:2506.02153}}.
+%Type = Misc
+\bibitem[{Bruno(2026)}]{bruno2026moxia}
+\bibinfo{author}{Bruno, A.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Moxia: A Trust-First Neuro-Symbolic Execution
+  Architecture for Self-Explaining Mathematical Reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2606.00671},
+  \href{http://arxiv.org/abs/2606.00671}{{\tt arXiv:2606.00671}}.
+%Type = Misc
+\bibitem[{Chen et~al.(2022)Chen, Ma, Wang and Cohen}]{chen2022program}
+\bibinfo{author}{Chen, W.}, \bibinfo{author}{Ma, X.}, \bibinfo{author}{Wang,
+  X.}, \bibinfo{author}{Cohen, W.W.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Program of Thoughts Prompting: Disentangling
+  Computation from Reasoning for Numerical Reasoning Tasks}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2211.12588},
+  \href{http://arxiv.org/abs/2211.12588}{{\tt arXiv:2211.12588}}.
+  \bibinfo{note}{also published in Transactions on Machine Learning Research
+  (2023)}.
+%Type = Misc
+\bibitem[{Cobbe et~al.(2021)Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser,
+  Plappert, Tworek, Hilton, Nakano, Hesse and Schulman}]{cobbe2021training}
+\bibinfo{author}{Cobbe, K.}, \bibinfo{author}{Kosaraju, V.},
+  \bibinfo{author}{Bavarian, M.}, \bibinfo{author}{Chen, M.},
+  \bibinfo{author}{Jun, H.}, \bibinfo{author}{Kaiser, L.},
+  \bibinfo{author}{Plappert, M.}, \bibinfo{author}{Tworek, J.},
+  \bibinfo{author}{Hilton, J.}, \bibinfo{author}{Nakano, R.},
+  \bibinfo{author}{Hesse, C.}, \bibinfo{author}{Schulman, J.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Training Verifiers to Solve Math Word Problems}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2110.14168},
+  \href{http://arxiv.org/abs/2110.14168}{{\tt arXiv:2110.14168}}.
+%Type = Misc
+\bibitem[{Culleton and Chang(2026)}]{culleton2026investigatin}
+\bibinfo{author}{Culleton, T.}, \bibinfo{author}{Chang, H.F.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Investigating LLM's Problem Solving Capability -- a
+  Study on Statics Questions}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2606.26103},
+  \href{http://arxiv.org/abs/2606.26103}{{\tt arXiv:2606.26103}}.
+%Type = Misc
+\bibitem[{Dakshit and Roy(2025)}]{dakshit2025interpretabi}
+\bibinfo{author}{Dakshit, S.}, \bibinfo{author}{Roy, S.S.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Interpretability Framework for LLMs in Undergraduate
+  Calculus}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2510.17910},
+  \href{http://arxiv.org/abs/2510.17910}{{\tt arXiv:2510.17910}}.
+%Type = Misc
+\bibitem[{Dantanarayana et~al.(2026)Dantanarayana, Kashmira, Tang and
+  Mars}]{dantanarayana2026sigil}
+\bibinfo{author}{Dantanarayana, J.}, \bibinfo{author}{Kashmira, S.},
+  \bibinfo{author}{Tang, L.}, \bibinfo{author}{Mars, J.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{SIGIL: Skill Compilation for Reliable and Efficient
+  Agent Execution}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2607.27309},
+  \href{http://arxiv.org/abs/2607.27309}{{\tt arXiv:2607.27309}}.
+%Type = Misc
+\bibitem[{DeepSeek-AI et~al.(2025)DeepSeek-AI, Guo, Yang, Zhang, Song, Wang,
+  Zhu, Xu, Zhang, Ma, Bi, Zhang et~al.}]{deepseekai2025deepseekr}
+\bibinfo{author}{DeepSeek-AI}, \bibinfo{author}{Guo, D.},
+  \bibinfo{author}{Yang, D.}, \bibinfo{author}{Zhang, H.},
+  \bibinfo{author}{Song, J.}, \bibinfo{author}{Wang, P.}, \bibinfo{author}{Zhu,
+  Q.}, \bibinfo{author}{Xu, R.}, \bibinfo{author}{Zhang, R.},
+  \bibinfo{author}{Ma, S.}, \bibinfo{author}{Bi, X.}, \bibinfo{author}{Zhang,
+  X.}, et~al., \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{DeepSeek-R1: Incentivizing Reasoning Capability in
+  LLMs via Reinforcement Learning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2501.12948},
+  \href{http://arxiv.org/abs/2501.12948}{{\tt arXiv:2501.12948}}.
+%Type = Misc
+\bibitem[{DeepSeek-AI et~al.(2024)DeepSeek-AI, Liu, Feng, Xue, Wang, Wu, Lu,
+  Zhao, Deng, Zhang, Ruan, Dai et~al.}]{deepseekai2024deepseekv}
+\bibinfo{author}{DeepSeek-AI}, \bibinfo{author}{Liu, A.},
+  \bibinfo{author}{Feng, B.}, \bibinfo{author}{Xue, B.}, \bibinfo{author}{Wang,
+  B.}, \bibinfo{author}{Wu, B.}, \bibinfo{author}{Lu, C.},
+  \bibinfo{author}{Zhao, C.}, \bibinfo{author}{Deng, C.},
+  \bibinfo{author}{Zhang, C.}, \bibinfo{author}{Ruan, C.},
+  \bibinfo{author}{Dai, D.}, et~al., \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{DeepSeek-V3 Technical Report}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2412.19437},
+  \href{http://arxiv.org/abs/2412.19437}{{\tt arXiv:2412.19437}}.
+%Type = Misc
+\bibitem[{Dixit et~al.(2026)Dixit, Patel, Xu and Song}]{dixit2026archer}
+\bibinfo{author}{Dixit, D.}, \bibinfo{author}{Patel, K.}, \bibinfo{author}{Xu,
+  C.}, \bibinfo{author}{Song, M.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{ARCHER: From Rationale Imitation to Executable
+  Reasoning in Small Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2611.18494},
+  \href{http://arxiv.org/abs/2611.18494}{{\tt arXiv:2611.18494}}.
+%Type = Misc
+\bibitem[{Dutta et~al.(2023)Dutta, Singh, Pandey, Manchanda, Chakrabarti and
+  Chakraborty}]{dutta2023frugal}
+\bibinfo{author}{Dutta, S.}, \bibinfo{author}{Singh, J.},
+  \bibinfo{author}{Pandey, I.}, \bibinfo{author}{Manchanda, S.},
+  \bibinfo{author}{Chakrabarti, S.}, \bibinfo{author}{Chakraborty, T.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Frugal LMs Trained to Invoke Symbolic Solvers
+  Achieve Parameter-Efficient Arithmetic Reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2312.05571},
+  \href{http://arxiv.org/abs/2312.05571}{{\tt arXiv:2312.05571}}.
+%Type = Book
+\bibitem[{Faddeev and Faddeeva(1963)}]{faddeev1963computational}
+\bibinfo{author}{Faddeev, D.K.}, \bibinfo{author}{Faddeeva, V.N.},
+  \bibinfo{year}{1963}.
+\newblock \bibinfo{title}{Computational Methods of Linear Algebra}.
+\newblock \bibinfo{publisher}{W. H. Freeman}, \bibinfo{address}{San Francisco}.
+%Type = Misc
+\bibitem[{Gan and Sun(2025)}]{gan2025ragmcp}
+\bibinfo{author}{Gan, T.}, \bibinfo{author}{Sun, Q.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{RAG-MCP: Mitigating Prompt Bloat in LLM Tool
+  Selection via Retrieval-Augmented Generation}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2505.03275},
+  \href{http://arxiv.org/abs/2505.03275}{{\tt arXiv:2505.03275}}.
+%Type = Misc
+\bibitem[{Gao et~al.(2022)Gao, Madaan, Zhou, Alon, Liu, Yang, Callan and
+  Neubig}]{gao2022pal}
+\bibinfo{author}{Gao, L.}, \bibinfo{author}{Madaan, A.}, \bibinfo{author}{Zhou,
+  S.}, \bibinfo{author}{Alon, U.}, \bibinfo{author}{Liu, P.},
+  \bibinfo{author}{Yang, Y.}, \bibinfo{author}{Callan, J.},
+  \bibinfo{author}{Neubig, G.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{PAL: Program-aided Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2211.10435},
+  \href{http://arxiv.org/abs/2211.10435}{{\tt arXiv:2211.10435}}.
+  \bibinfo{note}{also published in Proceedings of the 40th International
+  Conference on Machine Learning (ICML 2023)}.
+%Type = Book
+\bibitem[{Geddes et~al.(1992)Geddes, Czapor and Labahn}]{geddes1992algorithms}
+\bibinfo{author}{Geddes, K.O.}, \bibinfo{author}{Czapor, S.R.},
+  \bibinfo{author}{Labahn, G.}, \bibinfo{year}{1992}.
+\newblock \bibinfo{title}{Algorithms for Computer Algebra}.
+\newblock \bibinfo{publisher}{Kluwer Academic Publishers},
+  \bibinfo{address}{Boston}.
+%Type = Misc
+\bibitem[{Gou et~al.(2023)Gou, Shao, Gong, Shen, Yang, Huang, Duan and
+  Chen}]{gou2023tora}
+\bibinfo{author}{Gou, Z.}, \bibinfo{author}{Shao, Z.}, \bibinfo{author}{Gong,
+  Y.}, \bibinfo{author}{Shen, Y.}, \bibinfo{author}{Yang, Y.},
+  \bibinfo{author}{Huang, M.}, \bibinfo{author}{Duan, N.},
+  \bibinfo{author}{Chen, W.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{ToRA: A Tool-Integrated Reasoning Agent for
+  Mathematical Problem Solving}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2309.17452},
+  \href{http://arxiv.org/abs/2309.17452}{{\tt arXiv:2309.17452}}.
+  \bibinfo{note}{also published in International Conference on Learning
+  Representations (ICLR 2024)}.
+%Type = Book
+\bibitem[{Graham et~al.(1994)Graham, Knuth and Patashnik}]{graham1994concrete}
+\bibinfo{author}{Graham, R.L.}, \bibinfo{author}{Knuth, D.E.},
+  \bibinfo{author}{Patashnik, O.}, \bibinfo{year}{1994}.
+\newblock \bibinfo{title}{Concrete Mathematics: A Foundation for Computer
+  Science}.
+\newblock \bibinfo{edition}{2nd} ed., \bibinfo{publisher}{Addison-Wesley},
+  \bibinfo{address}{Reading, MA}.
+%Type = Misc
+\bibitem[{Guan et~al.(2025)Guan, Zhang, Liu, Shang, Sun, Zhu, Yang and
+  Yang}]{guan2025rstarmath}
+\bibinfo{author}{Guan, X.}, \bibinfo{author}{Zhang, L.L.},
+  \bibinfo{author}{Liu, Y.}, \bibinfo{author}{Shang, N.}, \bibinfo{author}{Sun,
+  Y.}, \bibinfo{author}{Zhu, Y.}, \bibinfo{author}{Yang, F.},
+  \bibinfo{author}{Yang, M.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{rStar-Math: Small LLMs Can Master Math Reasoning
+  with Self-Evolved Deep Thinking}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2501.04519},
+  \href{http://arxiv.org/abs/2501.04519}{{\tt arXiv:2501.04519}}.
+%Type = Misc
+\bibitem[{Gupta et~al.(2025)Gupta, Reddig, Calo, Weitekamp and
+  MacLellan}]{gupta2025beyond}
+\bibinfo{author}{Gupta, A.}, \bibinfo{author}{Reddig, J.},
+  \bibinfo{author}{Calo, T.}, \bibinfo{author}{Weitekamp, D.},
+  \bibinfo{author}{MacLellan, C.J.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Beyond Final Answers: Evaluating Large Language
+  Models for Math Tutoring}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2503.16460},
+  \href{http://arxiv.org/abs/2503.16460}{{\tt arXiv:2503.16460}}.
+%Type = Misc
+\bibitem[{He-Yueya et~al.(2023)He-Yueya, Poesia, Wang and
+  Goodman}]{heyueya2023solving}
+\bibinfo{author}{He-Yueya, J.}, \bibinfo{author}{Poesia, G.},
+  \bibinfo{author}{Wang, R.E.}, \bibinfo{author}{Goodman, N.D.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Solving Math Word Problems by Combining Language
+  Models With Symbolic Solvers}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2304.09102},
+  \href{http://arxiv.org/abs/2304.09102}{{\tt arXiv:2304.09102}}.
+%Type = Misc
+\bibitem[{Hendrycks et~al.(2021)Hendrycks, Burns, Kadavath, Arora, Basart,
+  Tang, Song and Steinhardt}]{hendrycks2021measuring}
+\bibinfo{author}{Hendrycks, D.}, \bibinfo{author}{Burns, C.},
+  \bibinfo{author}{Kadavath, S.}, \bibinfo{author}{Arora, A.},
+  \bibinfo{author}{Basart, S.}, \bibinfo{author}{Tang, E.},
+  \bibinfo{author}{Song, D.}, \bibinfo{author}{Steinhardt, J.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Measuring Mathematical Problem Solving With the MATH
+  Dataset}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2103.03874},
+  \href{http://arxiv.org/abs/2103.03874}{{\tt arXiv:2103.03874}}.
+  \bibinfo{note}{also published in NeurIPS 2021 Datasets and Benchmarks Track}.
+%Type = Misc
+\bibitem[{Hope et~al.(2025)Hope, Bracey, Choukir and
+  Warner}]{hope2025assessment}
+\bibinfo{author}{Hope, B.}, \bibinfo{author}{Bracey, J.},
+  \bibinfo{author}{Choukir, S.}, \bibinfo{author}{Warner, D.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Assessment of ChatGPT for Engineering Statics
+  Analysis}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2502.00562},
+  \href{http://arxiv.org/abs/2502.00562}{{\tt arXiv:2502.00562}}.
+%Type = Misc
+\bibitem[{Kang et~al.(2025)Kang, Jeong and Cho}]{kang2025t}
+\bibinfo{author}{Kang, M.}, \bibinfo{author}{Jeong, J.}, \bibinfo{author}{Cho,
+  J.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{T1: Tool-integrated Verification for Test-time
+  Compute Scaling in Small Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2504.04718},
+  \href{http://arxiv.org/abs/2504.04718}{{\tt arXiv:2504.04718}}.
+%Type = Article
+\bibitem[{Kerner(1966)}]{kerner1966gesamtschritt}
+\bibinfo{author}{Kerner, I.O.}, \bibinfo{year}{1966}.
+\newblock \bibinfo{title}{Ein {G}esamtschrittverfahren zur {B}erechnung der
+  {N}ullstellen von {P}olynomen}.
+\newblock \bibinfo{journal}{Numerische Mathematik} \bibinfo{volume}{8},
+  \bibinfo{pages}{290--294}.
+%Type = Misc
+\bibitem[{Khaitan and Ganesh(2025)}]{khaitan2025oforge}
+\bibinfo{author}{Khaitan, A.}, \bibinfo{author}{Ganesh, V.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{O-Forge: An LLM + Computer Algebra Framework for
+  Asymptotic Analysis}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2510.12350},
+  \href{http://arxiv.org/abs/2510.12350}{{\tt arXiv:2510.12350}}.
+%Type = Misc
+\bibitem[{Lewkowycz et~al.(2022)Lewkowycz, Andreassen, Dohan, Dyer,
+  Michalewski, Ramasesh, Slone, Anil, Schlag, Gutman-Solo, Wu, Neyshabur
+  et~al.}]{lewkowycz2022solving}
+\bibinfo{author}{Lewkowycz, A.}, \bibinfo{author}{Andreassen, A.},
+  \bibinfo{author}{Dohan, D.}, \bibinfo{author}{Dyer, E.},
+  \bibinfo{author}{Michalewski, H.}, \bibinfo{author}{Ramasesh, V.},
+  \bibinfo{author}{Slone, A.}, \bibinfo{author}{Anil, C.},
+  \bibinfo{author}{Schlag, I.}, \bibinfo{author}{Gutman-Solo, T.},
+  \bibinfo{author}{Wu, Y.}, \bibinfo{author}{Neyshabur, B.}, et~al.,
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Solving Quantitative Reasoning Problems with
+  Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2206.14858},
+  \href{http://arxiv.org/abs/2206.14858}{{\tt arXiv:2206.14858}}.
+  \bibinfo{note}{also published in Advances in Neural Information Processing
+  Systems 35 (NeurIPS 2022)}.
+%Type = Misc
+\bibitem[{Li et~al.(2025)Li, Zou and Liu}]{li2025torl}
+\bibinfo{author}{Li, X.}, \bibinfo{author}{Zou, H.}, \bibinfo{author}{Liu, P.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{ToRL: Scaling Tool-Integrated RL}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2503.23383},
+  \href{http://arxiv.org/abs/2503.23383}{{\tt arXiv:2503.23383}}.
+%Type = Misc
+\bibitem[{Lightman et~al.(2023)Lightman, Kosaraju, Burda, Edwards, Baker, Lee,
+  Leike, Schulman, Sutskever and Cobbe}]{lightman2023lets}
+\bibinfo{author}{Lightman, H.}, \bibinfo{author}{Kosaraju, V.},
+  \bibinfo{author}{Burda, Y.}, \bibinfo{author}{Edwards, H.},
+  \bibinfo{author}{Baker, B.}, \bibinfo{author}{Lee, T.},
+  \bibinfo{author}{Leike, J.}, \bibinfo{author}{Schulman, J.},
+  \bibinfo{author}{Sutskever, I.}, \bibinfo{author}{Cobbe, K.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Let's Verify Step by Step}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2305.20050},
+  \href{http://arxiv.org/abs/2305.20050}{{\tt arXiv:2305.20050}}.
+  \bibinfo{note}{also published in International Conference on Learning
+  Representations (ICLR 2024)}.
+%Type = Misc
+\bibitem[{Liu et~al.(2023)Liu, Bubeck, Eldan, Kulkarni, Li, Nguyen, Ward and
+  Zhang}]{liu2023tinygsm}
+\bibinfo{author}{Liu, B.}, \bibinfo{author}{Bubeck, S.},
+  \bibinfo{author}{Eldan, R.}, \bibinfo{author}{Kulkarni, J.},
+  \bibinfo{author}{Li, Y.}, \bibinfo{author}{Nguyen, A.},
+  \bibinfo{author}{Ward, R.}, \bibinfo{author}{Zhang, Y.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{TinyGSM: achieving >80\% on GSM8k with small
+  language models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2312.09241},
+  \href{http://arxiv.org/abs/2312.09241}{{\tt arXiv:2312.09241}}.
+%Type = Misc
+\bibitem[{Mitra et~al.(2024)Mitra, Khanpour, Rosset and
+  Awadallah}]{mitra2024orcamath}
+\bibinfo{author}{Mitra, A.}, \bibinfo{author}{Khanpour, H.},
+  \bibinfo{author}{Rosset, C.}, \bibinfo{author}{Awadallah, A.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Orca-Math: Unlocking the potential of SLMs in Grade
+  School Math}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2402.14830},
+  \href{http://arxiv.org/abs/2402.14830}{{\tt arXiv:2402.14830}}.
+%Type = Misc
+\bibitem[{Patil et~al.(2023)Patil, Zhang, Wang and Gonzalez}]{patil2023gorilla}
+\bibinfo{author}{Patil, S.G.}, \bibinfo{author}{Zhang, T.},
+  \bibinfo{author}{Wang, X.}, \bibinfo{author}{Gonzalez, J.E.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Gorilla: Large Language Model Connected with Massive
+  APIs}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2305.15334},
+  \href{http://arxiv.org/abs/2305.15334}{{\tt arXiv:2305.15334}}.
+  \bibinfo{note}{also published in Advances in Neural Information Processing
+  Systems 37 (NeurIPS 2024)}.
+%Type = Misc
+\bibitem[{Qu et~al.(2024)Qu, Dai, Wei, Cai, Wang, Yin, Xu and Wen}]{qu2024tool}
+\bibinfo{author}{Qu, C.}, \bibinfo{author}{Dai, S.}, \bibinfo{author}{Wei, X.},
+  \bibinfo{author}{Cai, H.}, \bibinfo{author}{Wang, S.}, \bibinfo{author}{Yin,
+  D.}, \bibinfo{author}{Xu, J.}, \bibinfo{author}{Wen, J.R.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Tool Learning with Large Language Models: A
+  Survey}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2405.17935},
+  \href{http://arxiv.org/abs/2405.17935}{{\tt arXiv:2405.17935}}.
+%Type = Misc
+\bibitem[{Saha et~al.(2026)Saha, Faghih and Feizi}]{saha2026under}
+\bibinfo{author}{Saha, S.}, \bibinfo{author}{Faghih, K.},
+  \bibinfo{author}{Feizi, S.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Under the Hood of SKILL.md: Semantic Supply-chain
+  Attacks on AI Agent Skill Registry}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2605.11418},
+  \href{http://arxiv.org/abs/2605.11418}{{\tt arXiv:2605.11418}}.
+%Type = Misc
+\bibitem[{Schick et~al.(2023)Schick, Dwivedi-Yu, Dessì, Raileanu, Lomeli,
+  Zettlemoyer, Cancedda and Scialom}]{schick2023toolformer}
+\bibinfo{author}{Schick, T.}, \bibinfo{author}{Dwivedi-Yu, J.},
+  \bibinfo{author}{Dessì, R.}, \bibinfo{author}{Raileanu, R.},
+  \bibinfo{author}{Lomeli, M.}, \bibinfo{author}{Zettlemoyer, L.},
+  \bibinfo{author}{Cancedda, N.}, \bibinfo{author}{Scialom, T.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Toolformer: Language Models Can Teach Themselves to
+  Use Tools}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2302.04761},
+  \href{http://arxiv.org/abs/2302.04761}{{\tt arXiv:2302.04761}}.
+  \bibinfo{note}{also published in Advances in Neural Information Processing
+  Systems 36 (NeurIPS 2023)}.
+%Type = Misc
+\bibitem[{Schmotz et~al.(2025)Schmotz, Abdelnabi and
+  Andriushchenko}]{schmotz2025agent}
+\bibinfo{author}{Schmotz, D.}, \bibinfo{author}{Abdelnabi, S.},
+  \bibinfo{author}{Andriushchenko, M.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Agent Skills Enable a New Class of Realistic and
+  Trivially Simple Prompt Injections}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2510.26328},
+  \href{http://arxiv.org/abs/2510.26328}{{\tt arXiv:2510.26328}}.
+%Type = Misc
+\bibitem[{Shalyt et~al.(2025)Shalyt, Elimelech and Kaminer}]{shalyt2025asymob}
+\bibinfo{author}{Shalyt, M.}, \bibinfo{author}{Elimelech, R.},
+  \bibinfo{author}{Kaminer, I.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{ASyMOB: Algebraic Symbolic Mathematical Operations
+  Benchmark}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2505.23851},
+  \href{http://arxiv.org/abs/2505.23851}{{\tt arXiv:2505.23851}}.
+%Type = Misc
+\bibitem[{Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu
+  and Guo}]{shao2024deepseekmath}
+\bibinfo{author}{Shao, Z.}, \bibinfo{author}{Wang, P.}, \bibinfo{author}{Zhu,
+  Q.}, \bibinfo{author}{Xu, R.}, \bibinfo{author}{Song, J.},
+  \bibinfo{author}{Bi, X.}, \bibinfo{author}{Zhang, H.},
+  \bibinfo{author}{Zhang, M.}, \bibinfo{author}{Li, Y.K.}, \bibinfo{author}{Wu,
+  Y.}, \bibinfo{author}{Guo, D.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{DeepSeekMath: Pushing the Limits of Mathematical
+  Reasoning in Open Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2402.03300},
+  \href{http://arxiv.org/abs/2402.03300}{{\tt arXiv:2402.03300}}.
+%Type = Misc
+\bibitem[{Sharma and Mehta(2025)}]{sharma2025small}
+\bibinfo{author}{Sharma, R.}, \bibinfo{author}{Mehta, M.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Small Language Models for Agentic Systems: A Survey
+  of Architectures, Capabilities, and Deployment Trade offs}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2510.03847},
+  \href{http://arxiv.org/abs/2510.03847}{{\tt arXiv:2510.03847}}.
+%Type = Misc
+\bibitem[{Song et~al.(2025)Song, Zhong, Ding, Xue and Li}]{song2025help}
+\bibinfo{author}{Song, W.}, \bibinfo{author}{Zhong, H.}, \bibinfo{author}{Ding,
+  Z.}, \bibinfo{author}{Xue, J.}, \bibinfo{author}{Li, Y.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Help or Hurdle? Rethinking Model Context
+  Protocol-Augmented Large Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2508.12566},
+  \href{http://arxiv.org/abs/2508.12566}{{\tt arXiv:2508.12566}}.
+%Type = Misc
+\bibitem[{Sprague et~al.(2024)Sprague, Yin, Rodriguez, Jiang, Wadhwa, Singhal,
+  Zhao, Ye, Mahowald and Durrett}]{sprague2024to}
+\bibinfo{author}{Sprague, Z.}, \bibinfo{author}{Yin, F.},
+  \bibinfo{author}{Rodriguez, J.D.}, \bibinfo{author}{Jiang, D.},
+  \bibinfo{author}{Wadhwa, M.}, \bibinfo{author}{Singhal, P.},
+  \bibinfo{author}{Zhao, X.}, \bibinfo{author}{Ye, X.},
+  \bibinfo{author}{Mahowald, K.}, \bibinfo{author}{Durrett, G.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{To CoT or not to CoT? Chain-of-thought helps mainly
+  on math and symbolic reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2409.12183},
+  \href{http://arxiv.org/abs/2409.12183}{{\tt arXiv:2409.12183}}.
+%Type = Misc
+\bibitem[{Tonga et~al.(2024)Tonga, Clement and Oudeyer}]{tonga2024automatic}
+\bibinfo{author}{Tonga, J.C.}, \bibinfo{author}{Clement, B.},
+  \bibinfo{author}{Oudeyer, P.Y.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Automatic Generation of Question Hints for
+  Mathematics Problems using Large Language Models in Educational Technology}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2411.03495},
+  \href{http://arxiv.org/abs/2411.03495}{{\tt arXiv:2411.03495}}.
+%Type = Misc
+\bibitem[{Wang et~al.(2023a)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan and
+  Anandkumar}]{wang2023voyager}
+\bibinfo{author}{Wang, G.}, \bibinfo{author}{Xie, Y.}, \bibinfo{author}{Jiang,
+  Y.}, \bibinfo{author}{Mandlekar, A.}, \bibinfo{author}{Xiao, C.},
+  \bibinfo{author}{Zhu, Y.}, \bibinfo{author}{Fan, L.},
+  \bibinfo{author}{Anandkumar, A.}, \bibinfo{year}{2023}a.
+\newblock \bibinfo{title}{{Voyager: An Open-Ended Embodied Agent with Large
+  Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2305.16291},
+  \href{http://arxiv.org/abs/2305.16291}{{\tt arXiv:2305.16291}}.
+  \bibinfo{note}{also published in Transactions on Machine Learning Research
+  (2024)}.
+%Type = Misc
+\bibitem[{Wang et~al.(2023b)Wang, Ren, Zhou, Lu, Luo, Shi, Zhang, Song, Zhan
+  and Li}]{wang2023mathcoder}
+\bibinfo{author}{Wang, K.}, \bibinfo{author}{Ren, H.}, \bibinfo{author}{Zhou,
+  A.}, \bibinfo{author}{Lu, Z.}, \bibinfo{author}{Luo, S.},
+  \bibinfo{author}{Shi, W.}, \bibinfo{author}{Zhang, R.},
+  \bibinfo{author}{Song, L.}, \bibinfo{author}{Zhan, M.}, \bibinfo{author}{Li,
+  H.}, \bibinfo{year}{2023}b.
+\newblock \bibinfo{title}{{MathCoder: Seamless Code Integration in LLMs for
+  Enhanced Mathematical Reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2310.03731},
+  \href{http://arxiv.org/abs/2310.03731}{{\tt arXiv:2310.03731}}.
+%Type = Misc
+\bibitem[{Wang and Brorsson(2026)}]{wang2026rethinking}
+\bibinfo{author}{Wang, X.}, \bibinfo{author}{Brorsson, M.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Rethinking Scale: Deployment Trade-offs of Small
+  Language Models under Agent Paradigms}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2604.19299},
+  \href{http://arxiv.org/abs/2604.19299}{{\tt arXiv:2604.19299}}.
+%Type = Misc
+\bibitem[{Wang et~al.(2024)Wang, Chen, Yuan, Zhang, Li, Peng and
+  Ji}]{wang2024executable}
+\bibinfo{author}{Wang, X.}, \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Yuan,
+  L.}, \bibinfo{author}{Zhang, Y.}, \bibinfo{author}{Li, Y.},
+  \bibinfo{author}{Peng, H.}, \bibinfo{author}{Ji, H.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Executable Code Actions Elicit Better LLM Agents}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2402.01030},
+  \href{http://arxiv.org/abs/2402.01030}{{\tt arXiv:2402.01030}}.
+  \bibinfo{note}{also published in Proceedings of the 41st International
+  Conference on Machine Learning (ICML 2024)}.
+%Type = Misc
+\bibitem[{Wang et~al.(2022)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery
+  and Zhou}]{wang2022selfconsiste}
+\bibinfo{author}{Wang, X.}, \bibinfo{author}{Wei, J.},
+  \bibinfo{author}{Schuurmans, D.}, \bibinfo{author}{Le, Q.},
+  \bibinfo{author}{Chi, E.}, \bibinfo{author}{Narang, S.},
+  \bibinfo{author}{Chowdhery, A.}, \bibinfo{author}{Zhou, D.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Self-Consistency Improves Chain of Thought Reasoning
+  in Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2203.11171},
+  \href{http://arxiv.org/abs/2203.11171}{{\tt arXiv:2203.11171}}.
+  \bibinfo{note}{also published in International Conference on Learning
+  Representations (ICLR 2023)}.
+%Type = Misc
+\bibitem[{Wei et~al.(2022)Wei, Wang, Schuurmans, Bosma, Ichter, Xia, Chi, Le
+  and Zhou}]{wei2022chainofthoug}
+\bibinfo{author}{Wei, J.}, \bibinfo{author}{Wang, X.},
+  \bibinfo{author}{Schuurmans, D.}, \bibinfo{author}{Bosma, M.},
+  \bibinfo{author}{Ichter, B.}, \bibinfo{author}{Xia, F.},
+  \bibinfo{author}{Chi, E.}, \bibinfo{author}{Le, Q.}, \bibinfo{author}{Zhou,
+  D.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Chain-of-Thought Prompting Elicits Reasoning in
+  Large Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2201.11903},
+  \href{http://arxiv.org/abs/2201.11903}{{\tt arXiv:2201.11903}}.
+  \bibinfo{note}{also published in Advances in Neural Information Processing
+  Systems 35 (NeurIPS 2022)}.
+%Type = Book
+\bibitem[{Wilkinson(1965)}]{wilkinson1965algebraic}
+\bibinfo{author}{Wilkinson, J.H.}, \bibinfo{year}{1965}.
+\newblock \bibinfo{title}{The Algebraic Eigenvalue Problem}.
+\newblock \bibinfo{publisher}{Clarendon Press}, \bibinfo{address}{Oxford}.
+%Type = Misc
+\bibitem[{Xu et~al.(2025)Xu, Xu, Xiao, Chen, Yan, Zhang, Diao, Yang and
+  Wang}]{xu2025ugphysics}
+\bibinfo{author}{Xu, X.}, \bibinfo{author}{Xu, Q.}, \bibinfo{author}{Xiao, T.},
+  \bibinfo{author}{Chen, T.}, \bibinfo{author}{Yan, Y.},
+  \bibinfo{author}{Zhang, J.}, \bibinfo{author}{Diao, S.},
+  \bibinfo{author}{Yang, C.}, \bibinfo{author}{Wang, Y.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{UGPhysics: A Comprehensive Benchmark for
+  Undergraduate Physics Reasoning with Large Language Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2502.00334},
+  \href{http://arxiv.org/abs/2502.00334}{{\tt arXiv:2502.00334}}.
+%Type = Misc
+\bibitem[{Xue et~al.(2025)Xue, Zheng, Liu, Li, Zheng, Ma and
+  An}]{xue2025simpletir}
+\bibinfo{author}{Xue, Z.}, \bibinfo{author}{Zheng, L.}, \bibinfo{author}{Liu,
+  Q.}, \bibinfo{author}{Li, Y.}, \bibinfo{author}{Zheng, X.},
+  \bibinfo{author}{Ma, Z.}, \bibinfo{author}{An, B.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{SimpleTIR: End-to-End Reinforcement Learning for
+  Multi-Turn Tool-Integrated Reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2509.02479},
+  \href{http://arxiv.org/abs/2509.02479}{{\tt arXiv:2509.02479}}.
+%Type = Misc
+\bibitem[{Yang et~al.(2024a)Yang, Zhang, Hui, Gao, Yu, Li, Liu, Tu, Zhou, Lin,
+  Lu, Xue et~al.}]{yang2024qwenmath}
+\bibinfo{author}{Yang, A.}, \bibinfo{author}{Zhang, B.}, \bibinfo{author}{Hui,
+  B.}, \bibinfo{author}{Gao, B.}, \bibinfo{author}{Yu, B.},
+  \bibinfo{author}{Li, C.}, \bibinfo{author}{Liu, D.}, \bibinfo{author}{Tu,
+  J.}, \bibinfo{author}{Zhou, J.}, \bibinfo{author}{Lin, J.},
+  \bibinfo{author}{Lu, K.}, \bibinfo{author}{Xue, M.}, et~al.,
+  \bibinfo{year}{2024}a.
+\newblock \bibinfo{title}{{Qwen2.5-Math Technical Report: Toward Mathematical
+  Expert Model via Self-Improvement}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2409.12122},
+  \href{http://arxiv.org/abs/2409.12122}{{\tt arXiv:2409.12122}}.
+%Type = Misc
+\bibitem[{Yang et~al.(2024b)Yang, Jimenez, Wettig, Lieret, Yao, Narasimhan and
+  Press}]{yang2024sweagent}
+\bibinfo{author}{Yang, J.}, \bibinfo{author}{Jimenez, C.E.},
+  \bibinfo{author}{Wettig, A.}, \bibinfo{author}{Lieret, K.},
+  \bibinfo{author}{Yao, S.}, \bibinfo{author}{Narasimhan, K.},
+  \bibinfo{author}{Press, O.}, \bibinfo{year}{2024}b.
+\newblock \bibinfo{title}{{SWE-agent: Agent-Computer Interfaces Enable
+  Automated Software Engineering}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2405.15793},
+  \href{http://arxiv.org/abs/2405.15793}{{\tt arXiv:2405.15793}}.
+  \bibinfo{note}{also published in Advances in Neural Information Processing
+  Systems 37 (NeurIPS 2024)}.
+%Type = Misc
+\bibitem[{Yang et~al.(2026)Yang, Fan and Huang}]{yang2026clianything}
+\bibinfo{author}{Yang, Y.}, \bibinfo{author}{Fan, T.}, \bibinfo{author}{Huang,
+  C.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{CLI-Anything: Towards Agent-Native Computer Use}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2606.03854},
+  \href{http://arxiv.org/abs/2606.03854}{{\tt arXiv:2606.03854}}.
+%Type = Misc
+\bibitem[{Yao et~al.(2022)Yao, Zhao, Yu, Du, Shafran, Narasimhan and
+  Cao}]{yao2022react}
+\bibinfo{author}{Yao, S.}, \bibinfo{author}{Zhao, J.}, \bibinfo{author}{Yu,
+  D.}, \bibinfo{author}{Du, N.}, \bibinfo{author}{Shafran, I.},
+  \bibinfo{author}{Narasimhan, K.}, \bibinfo{author}{Cao, Y.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{ReAct: Synergizing Reasoning and Acting in Language
+  Models}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2210.03629},
+  \href{http://arxiv.org/abs/2210.03629}{{\tt arXiv:2210.03629}}.
+  \bibinfo{note}{also published in International Conference on Learning
+  Representations (ICLR 2023)}.
+%Type = Misc
+\bibitem[{Zhang et~al.(2026)Zhang, Liu, Chen and Ji}]{zhang2026what}
+\bibinfo{author}{Zhang, C.}, \bibinfo{author}{Liu, Y.}, \bibinfo{author}{Chen,
+  X.}, \bibinfo{author}{Ji, P.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{What Keeps Agent Skills from Being Reusable?
+  Evidence from 138K SKILL.md Files}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2608.08453},
+  \href{http://arxiv.org/abs/2608.08453}{{\tt arXiv:2608.08453}}.
+%Type = Misc
+\bibitem[{Zhang and Qi(2026)}]{zhang2026skilltolora}
+\bibinfo{author}{Zhang, T.}, \bibinfo{author}{Qi, Z.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Skill-to-LoRA: From Using Skills to Learning
+  Behaviors for Token-Efficient LLM Agents}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2606.16769},
+  \href{http://arxiv.org/abs/2606.16769}{{\tt arXiv:2606.16769}}.
+%Type = Misc
+\bibitem[{Zhang et~al.(2025)Zhang, Dong, Wu, Huang, Jia, Fernando, Shou, Zhang
+  and Liu}]{zhang2025physreason}
+\bibinfo{author}{Zhang, X.}, \bibinfo{author}{Dong, Y.}, \bibinfo{author}{Wu,
+  Y.}, \bibinfo{author}{Huang, J.}, \bibinfo{author}{Jia, C.},
+  \bibinfo{author}{Fernando, B.}, \bibinfo{author}{Shou, M.Z.},
+  \bibinfo{author}{Zhang, L.}, \bibinfo{author}{Liu, J.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{PhysReason: A Comprehensive Benchmark towards
+  Physics-Based Reasoning}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2502.12054},
+  \href{http://arxiv.org/abs/2502.12054}{{\tt arXiv:2502.12054}}.
+%Type = Misc
+\bibitem[{Zhou and Zhang(2025)}]{zhou2025stepwise}
+\bibinfo{author}{Zhou, K.}, \bibinfo{author}{Zhang, L.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Step-Wise Formal Verification for LLM-Based
+  Mathematical Problem Solving}}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2505.20869},
+  \href{http://arxiv.org/abs/2505.20869}{{\tt arXiv:2505.20869}}.
+
+\end{thebibliography}

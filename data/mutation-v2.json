@@ -1,0 +1,50 @@
+{
+ "by_kind": {
+  "scale": {
+   "caught": 112,
+   "missed": 0,
+   "skipped": 0
+  },
+  "negate": {
+   "caught": 100,
+   "missed": 0,
+   "skipped": 0
+  },
+  "plus1": {
+   "caught": 81,
+   "missed": 0,
+   "skipped": 0
+  },
+  "swap-sin-cos": {
+   "caught": 20,
+   "missed": 0,
+   "skipped": 0
+  },
+  "shift-root": {
+   "caught": 9,
+   "missed": 0,
+   "skipped": 0
+  },
+  "drop-root": {
+   "caught": 12,
+   "missed": 0,
+   "skipped": 0
+  },
+  "bump-first-number": {
+   "caught": 65,
+   "missed": 0,
+   "skipped": 0
+  },
+  "bump-second-number": {
+   "caught": 44,
+   "missed": 0,
+   "skipped": 0
+  }
+ },
+ "total": {
+  "caught": 443,
+  "missed": 0,
+  "skipped": 0
+ },
+ "missed": []
+}

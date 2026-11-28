@@ -1,0 +1,23 @@
+[Unit]
+Description=QOQORO Mechanics — statics solver on :8448
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/QOQORO_Mechanics
+ExecStart=/root/QOQORO_Mechanics/bin/qoqoro-mechanics
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitNOFILE=65535
+ReadOnlyPaths=/etc/letsencrypt/live /etc/letsencrypt/archive
+
+[Install]
+WantedBy=multi-user.target

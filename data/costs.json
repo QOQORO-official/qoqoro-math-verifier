@@ -1,0 +1,31 @@
+{
+ "latency": {
+  "n": 114,
+  "median_ms": 3.1587029807269573,
+  "p95_ms": 69.76971728727221,
+  "max_ms": 280.1259593106806,
+  "resp_chars_median": 393.5,
+  "resp_chars_max": 448,
+  "steps_chars_median": 5251.0,
+  "steps_chars_max": 194946,
+  "steps_depth2_chars_median": 2175,
+  "steps_depth2_chars_max": 4628
+ },
+ "sizes": {
+  "skill_qsolve": 6591,
+  "skill_qmech": 10870,
+  "engine_solve_src": 120788,
+  "engine_solve_adv": 30617,
+  "engine_solve_tidy": 12297,
+  "oracle_src": 31979,
+  "cli_solve_src": 17153,
+  "cli_mech_src": 24974,
+  "clikit_src": 20280,
+  "replskin_src": 3149,
+  "bin_qsolve": 1577976,
+  "bin_qmech": 1257008,
+  "prod_wasm": 3537673,
+  "prod_index": 186930,
+  "engine_mech_src": 121717
+ }
+}

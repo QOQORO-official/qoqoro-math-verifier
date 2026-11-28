@@ -1,0 +1,649 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,framerule=0.3pt,xleftmargin=2pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\ok}{\ensuremath{\checkmark}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\Q}{\mathbb{Q}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\journal{Computers and Education: Artificial Intelligence}
+\hypersetup{pdftitle={Exact Engines, Independent Oracles},pdfauthor={Tristofani Agasta}}
+% Draft footer (the class default says "Preprint submitted to <journal>"; restore it by deleting these lines when the
+% paper is actually submitted)
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\footnotesize\itshape Draft for co-author review\hfill 28 November 2026}\let\@evenfoot\@oddfoot}
+\makeatother
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Exact Engines, Independent Oracles: A College-Level Mathematical Framework and Computer Algebra Software for
+Low-Cost Inference}
+
+\author{Tristofani Agasta}
+
+\begin{abstract}
+Language models can draft worked solutions cheaply, but material printed for a national cohort cannot contain a wrong
+sign or a missing root. We study an arrangement in which a low-cost model only \emph{orchestrates} exact engines---a
+step-by-step calculus and linear-algebra engine (QOQORO Solve) and an exact statics solver (QOQORO Mechanics)---through
+agent-native command lines, and every answer is judged by an \emph{independent numeric oracle} before it may be used.
+The same engines serve students and teachers directly, without any model, through a web interface.
+We contribute a Nim edition of the CLI-Anything methodology, an oracle for 33 operations that shares no code with the
+engines, and an audit. On a 188-problem university battery the deployed production engine answered 116 problems
+correctly, gave 15 wrong answers and refused 57; on the 56 examples shipped with its own web page it gave 38 correct and 8
+wrong answers and refused 10. \emph{Every} wrong answer was displayed with the engine's ``\ok\ verified'' label. We
+traced seven root causes and rebuilt the engine from source, including a linear-algebra layer whose source had been
+lost, now over exact rationals with every row operation shown: determinants, inverses, rank, reduced row-echelon form,
+null spaces, eigenvalues with multiplicities and eigenvectors, matrix expressions, linear systems with parametric
+solutions, closed-form sums and vector calculus. The rebuilt engine answers 188/188 and 56/56 correctly, and the oracle
+rejects 443/443 corrupted answers, including local one-number perturbations. A command-line call costs a median 3.9\,ms
+and about 100 tokens; the rebuilt WebAssembly is 4.2 times smaller and renders a result in a median 15\,ms. An
+end-to-end study with a language model in the loop is specified but not yet run.
+\end{abstract}
+
+\begin{keyword}
+tool-integrated reasoning \sep computer algebra \sep exact linear algebra \sep agent skills \sep numerical
+verification \sep engineering statics \sep mathematics education
+\end{keyword}
+\end{frontmatter}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Printed and online study material for first-year calculus, linear algebra and engineering statics is produced at scale
+and read by students who cannot tell a plausible wrong solution from a right one. Language models can now draft such
+material cheaply, but even strong models make arithmetic and symbolic slips \citep{lewkowycz2022solving,hendrycks2021measuring},
+and studies on statics report frequent errors in multi-step equilibrium problems \citep{hope2025assessment,culleton2026investigatin}.
+Evaluations of tutoring with language models stress that a correct final answer is necessary but not sufficient
+\citep{gupta2025beyond,dakshit2025interpretabi}.
+
+Two lines of work reduce computational error. \emph{Program-aided} and \emph{tool-integrated} reasoning delegate
+computation to an interpreter or a library \citep{gao2022pal,chen2022program,gou2023tora,wang2023mathcoder,li2025torl,xue2025simpletir};
+\emph{solver-backed} approaches let the model formalise a problem and a symbolic solver compute the answer
+\citep{heyueya2023solving,dutta2023frugal,bruno2026moxia,khaitan2025oforge}. Agent research has meanwhile shown that the
+\emph{interface} between model and software matters as much as the model: purpose-built agent--computer interfaces
+\citep{yang2024sweagent}, executable actions \citep{wang2024executable}, and CLI-Anything, which turns existing
+applications into agent-native command lines \citep{yang2026clianything}. Reusable procedures are shipped to agents as
+\texttt{SKILL.md} files \citep{zhang2026what}, whose token cost and security are active research topics
+\citep{zhang2026skilltolora,dantanarayana2026sigil,saha2026under,schmotz2025agent}.
+
+This paper asks a deliberately practical question from the standpoint of a mathematics department that must produce
+\emph{controllable} material: \emph{can a low-cost model be confined to orchestration, while all mathematics is done by
+exact engines whose every output is independently checked?} ``Low-cost'' refers to inference price and latency---the
+argument of \citet{belcak2025small} and the deployment trade-offs surveyed by \citet{sharma2025small,wang2026rethinking}---not
+to a parameter count; our target orchestrator is a DeepSeek model \citep{deepseekai2024deepseekv,deepseekai2025deepseekr}
+accessed through the NanoClaude agent. The precondition for such an arrangement is that the engines themselves are
+right, and the audit reported here shows that this cannot be taken for granted even for a deployed engine that
+certifies its own answers. The engines are not only tools for a model: the same code runs in a web page that students
+and teachers use without any AI, so a correction reaches both audiences at once.
+
+\paragraph{Contributions}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{CLI-Anything for Nim} (\S\ref{sec:harness}): a re-implementation of the CLI-Anything procedure for Nim
+software. The engine is linked \emph{in-process}, one command table drives dispatch, help, a JSON schema and the
+generated \texttt{SKILL.md}, and sessions are locked, atomic, undoable and auto-saved.
+\item \textbf{An independent oracle} (\S\ref{sec:oracle}) for 33 operations, with corrected error statements for the
+derivative check, a degree lemma for missed roots and a multiplicity-aware eigenvalue tolerance.
+\item \textbf{An exact linear-algebra layer} (\S\ref{sec:linalg}) that replaces lost source: Gauss--Jordan elimination
+over $\Q$ with every row operation recorded as a teaching step, Faddeev--LeVerrier eigenproblems, linear systems with
+parametric solutions, closed-form sums certified by an interpolation lemma, and vector calculus.
+\item \textbf{An engine audit} (\S\ref{sec:audit}): 15 wrong-but-``verified'' answers of the deployed engine on our
+battery and 8 on its own page examples, seven root causes, and a rebuilt engine that is correct on all of them and has
+been redeployed.
+\item \textbf{A planned protocol} (\S\ref{sec:llm}) for the end-to-end study with a language model in the loop.
+\end{enumerate}
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Tool-integrated mathematical reasoning}
+Chain-of-thought prompting \citep{wei2022chainofthoug} and self-consistency \citep{wang2022selfconsiste} improved
+reasoning, and a meta-analysis finds that the gains concentrate on mathematics and symbolic tasks \citep{sprague2024to}.
+PAL and Program-of-Thoughts separate reasoning from computation by emitting Python \citep{gao2022pal,chen2022program};
+ToRA and MathCoder interleave natural language with tool calls \citep{gou2023tora,wang2023mathcoder}; ToRL and
+SimpleTIR train tool use with reinforcement learning \citep{li2025torl,xue2025simpletir}. Math-specialised models
+\citep{shao2024deepseekmath,yang2024qwenmath} and small models trained on high-quality or self-evolved data
+\citep{liu2023tinygsm,mitra2024orcamath,abdin2024phi,guan2025rstarmath} narrow the gap, and tool-grounded verification
+helps small models in particular \citep{kang2025t,dixit2026archer}. In our setting the model never writes mathematical
+code: it calls fixed, audited engines through a narrow interface.
+
+\paragraph{Symbolic solvers and computer algebra}
+\citet{heyueya2023solving} formalise word problems as equations for SymPy; \citet{dutta2023frugal} train small models
+to call symbolic solvers; Moxia restricts the model to canonicalising text into a schema consumed by a deterministic
+CAS pipeline that may abstain \citep{bruno2026moxia}; O-Forge couples frontier models with a CAS for asymptotics
+\citep{khaitan2025oforge}. ASyMOB benchmarks symbolic operations under perturbations \citep{shalyt2025asymob}, and
+MATH-VF formalises and critiques solutions step by step \citep{zhou2025stepwise}. Physics marking has used a CAS with an
+SMT solver and term rewriting \citep{baumgartner2025the}. Our linear-algebra layer uses textbook exact methods
+\citep{geddes1992algorithms,faddeev1963computational}; what we add is a \emph{numeric} referee that is independent of the
+engine it judges, and an account of what happened when one was applied to a deployed engine.
+
+\paragraph{Agent interfaces, tools and skills}
+ReAct \citep{yao2022react}, Toolformer \citep{schick2023toolformer} and Gorilla \citep{patil2023gorilla} established
+tool use; surveys organise the area \citep{qu2024tool}. SWE-agent argued for interfaces designed for agents
+\citep{yang2024sweagent}; CodeAct uses executable code as the action space \citep{wang2024executable}; CLI-Anything
+generates command lines for GUI applications \citep{yang2026clianything}. Tool descriptions cost context
+\citep{gan2025ragmcp}, and models do not always use tools well \citep{song2025help}. Voyager's skill library
+\citep{wang2023voyager} anticipated today's \texttt{SKILL.md} ecosystem, whose reusability \citep{zhang2026what},
+efficiency \citep{zhang2026skilltolora,dantanarayana2026sigil} and security \citep{saha2026under,schmotz2025agent} are
+under study.
+
+\paragraph{Physics, statics and education}
+Undergraduate physics benchmarks \citep{xu2025ugphysics,zhang2025physreason} and statics-specific studies
+\citep{hope2025assessment,culleton2026investigatin} report substantial error rates on multi-step problems. In education,
+language models are evaluated beyond final answers \citep{gupta2025beyond}, used to generate hints \citep{tonga2024automatic},
+and analysed for interpretability in calculus \citep{dakshit2025interpretabi}. Verifier-based training
+\citep{cobbe2021training,lightman2023lets} is related in spirit to our oracle, which is however a fixed program rather
+than a learned model.
+
+% =====================================================================
+\section{Engines and agent-native harnesses}\label{sec:harness}
+
+\subsection{The engines}
+\textbf{QOQORO Solve} is a step-by-step engine written in Nim and deployed as WebAssembly in a web page. Its core
+(\texttt{solveMath(input, mode)}) parses a plain-text expression, applies rule-based transformations and records every
+rule as a tree of steps (title, rule, before, after, explanation). After this work it supports 33 operations: the
+calculus operations of Table~\ref{tab:battery}, the linear-algebra and vector-calculus operations of
+Table~\ref{tab:extension}, and the textbook notation used on its page (\texttt{int\_0\^{}pi sin(x) dx}, iterated and
+improper integrals, \texttt{d/dy}, ``tangent \dots\ at'', ``gradient \dots\ at''). The production build that was deployed
+when this study began also contained matrix operations whose source had not been retained; \S\ref{sec:linalg} describes
+their replacement.
+\textbf{QOQORO Mechanics} solves planar statics problems built from surfaces, blocks, knots, pulleys, ropes, springs,
+beams, supports and loads. For each body it writes the equilibrium equations, counts unknowns, solves the linear system
+symbolically over exact rationals---in letters first, numbers last---and verifies the answers by exact substitution. It
+renders the scene and the solved forces as SVG (Figure~\ref{fig:mech}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\linewidth]{fig/mech-example13.pdf}
+\caption{A statics scene solved and drawn by \texttt{qmech} in its black-and-white ``Classic \LaTeX'' style (spring,
+pulley and a block on a smooth $30^\circ$ slope; $m=2\,$kg, $k=98\,$N/m). The engine reports
+$N=mg\cos\theta=17\,$N, $T=mg\sin\theta=9.8\,$N and $x=mg\sin\theta/k=0.1\,$m, verified by exact substitution.
+The figure is the application's own renderer, not a re-drawing.}
+\label{fig:mech}
+\end{figure}
+
+\subsection{CLI-Anything for Nim}
+CLI-Anything prescribes a seven-phase procedure---codebase analysis, CLI design, implementation, test planning,
+tests, documentation, skill generation and packaging---and Python tooling (Click, a REPL skin, a skill generator)
+\citep{yang2026clianything}. We kept the procedure and its principles (``use the real software'', JSON output,
+introspection, explicit failure) and re-implemented the tooling as a 500-line Nim library, \texttt{clikit}, with the
+behaviour in Table~\ref{tab:contract}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The agent contract implemented by \texttt{clikit} (identical for both harnesses).}\label{tab:contract}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Aspect & Behaviour \\
+\midrule
+Backend & The engine source is linked in-process; a second backend drives a deployed artifact (headless Chromium for \texttt{main.wasm}). \\
+Commands & One table of \texttt{Command(path, args, opts, mutates, run)} drives dispatch, \texttt{help}, \texttt{schema} (JSON) and \texttt{skill} (\texttt{SKILL.md}). \\
+Output & \texttt{--json}: one envelope per call, \texttt{\{"ok":true,"command",\ "result"\}} or \texttt{\{"ok":false,"error":\{code,message,hint\}\}}; exit 0/1/2. \\
+State & A session file per task; exclusive \texttt{flock} for the whole command; atomic rename; mutating commands snapshot for undo and auto-save; \texttt{--dry-run} never persists. \\
+Modes & One-shot subcommands and a REPL (default) share the dispatcher; the REPL accepts piped input. \\
+Failure & Every error an agent can repair carries a \texttt{hint} (e.g.\ which unknown to give a value). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Harnesses}
+{\sloppy\texttt{qsolve} exposes \texttt{solve} (answer, independent check, optional step tree with a depth limit),
+\texttt{check} (judge any given answer), \texttt{battery}, \texttt{crosscheck} (native versus deployed engine),
+\texttt{export markdown} and \texttt{history}. \texttt{qmech} exposes \texttt{project}, \texttt{example},
+\texttt{element add|set|remove|list} (ids returned for chaining), \texttt{solve [--steps]}, \texttt{export svg} and
+\texttt{export markdown}. A statics scene can be built command by command or loaded as JSON in the web application's
+own file format, so a model may write the scene in one tool call. The web page and the command line compile the same
+engine source; the page adds only a thin LaTeX/HTML presentation layer.\par}
+
+% =====================================================================
+\section{An independent numeric oracle}\label{sec:oracle}
+
+\begin{definition}
+An \emph{oracle} for an operation $\mathcal{O}$ is a procedure $V$ that maps an input and a proposed answer to
+\emph{pass}, \emph{fail} or \emph{skip} and does not use the engine's code. It is \emph{sound against} a class of errors if every
+answer in the class receives \text{fail}.
+\end{definition}
+
+The oracle has its own parser and floating-point (real and complex) evaluator and checks each operation against a
+different numerical fact (Table~\ref{tab:oracle}). A \text{pass} is evidence, not proof; a \text{fail} is a concrete
+counterexample, which is what an author needs to repair the engine. The oracle used for every number in
+\S\ref{sec:audit} is frozen; its source has SHA-256 prefix \texttt{8c389a3df499}, the battery \texttt{6e33bf80fcec}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{What the oracle compares, per operation family.}\label{tab:oracle}
+\begin{tabularx}{\linewidth}{@{}P{0.3\linewidth}L@{}}
+\toprule
+Operation & Reference \\
+\midrule
+Derivatives ($n\le4$), partial, mixed, gradient, implicit & Richardson-extrapolated central differences at 12 fixed points (Proposition~\ref{prop:diff}); implicit $dy/dx=-F_x/F_y$ \\
+Antiderivatives & The answer differentiated numerically must equal the integrand \\
+Definite, improper, iterated integrals & Adaptive Simpson on 64 panels (nested for variable bounds); $t\mapsto t/(1-t)$ for infinite bounds \\
+Equations, critical points & Substitution of each root (complex roots by complex evaluation); sign-change scan on $[-50,50]$; root count against the degree (Lemma~\ref{lem:roots}) \\
+Limits & Two-round Richardson from each side, or a monotonically closing raw sequence ($x\ln x$-type rates) \\
+Taylor/Maclaurin & Error order: halving $h$ must divide the error by $\approx2^{n+1}$ \\
+Laplace pairs, IVPs & $\int_0^{200}e^{-st}f(t)\,dt$ at $s\in\{2.5,3,4,6\}$; ODE residual at four times and every initial condition \\
+Tangent lines & Value and slope at the contact point \\
+\midrule
+Determinant & LU with partial pivoting; letters replaced by four fixed sets of values \\
+Inverse, transpose & $AB=BA=I$; entrywise $A^{\mathsf T}$ \\
+Rank, RREF, null space & Independent elimination with pivot threshold $10^{-9}$; $Av=0$, independence and $\dim=n-\operatorname{rank}A$ \\
+Eigenvalues, eigenvectors & Roots of $\det(zI-A)$ interpolated at $n{+}1$ points with a multiplicity-aware tolerance (Proposition~\ref{prop:mult}); $|\det(\lambda I-A)|$ small; $Av=\lambda v$ \\
+Matrix expressions & An own evaluator for $+,-,\times$, scalars, integer powers, ${}^{\mathsf T}$, $\det$, $\operatorname{tr}$, inverse \\
+Linear systems & Substitution; number of parameters $=n-\operatorname{rank}A$; $\operatorname{rank}A<\operatorname{rank}[A\,|\,b]$ for ``no solution'' \\
+Sums; div, curl, Laplacian & Direct summation; numeric partial derivatives \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{proposition}[Derivative check]\label{prop:diff}
+Let $f\in C^{5}$ near $x$ and set
+\[
+h=10^{-3}\max(0.1,|x|),\quad D_h=\frac{f(x+h)-f(x-h)}{2h},\quad R_h=\tfrac13\bigl(4D_{h/2}-D_h\bigr).
+\]
+The oracle accepts a proposed derivative $g$ at $x$ if and only if
+\[
+|g(x)-R_h|\;\le\;\tau(x):=10^{-7}+20\,|R_h-R_{h/2}|+\rho\max\bigl(|g(x)|,|R_h|\bigr),
+\]
+where $\rho=10^{-6}$.
+In exact arithmetic, with $\delta=|g(x)-f'(x)|$, $g$ is rejected at $x$ whenever
+\[
+\delta\;>\;\frac{10^{-7}+\rho\,|f'(x)|}{1-\rho}+O(h^4).
+\]
+\end{proposition}
+\begin{proof}
+Taylor expansion of $f(x\pm h)$ to fifth order gives $D_h=f'(x)+\tfrac{h^2}{6}f'''(x)+O(h^4)$; eliminating the $h^2$
+term gives $R_h=f'(x)+O(h^4)$, hence also $|R_h-R_{h/2}|=O(h^4)$. If $g$ is accepted, then
+$\delta-O(h^4)\le|g(x)-R_h|\le10^{-7}+\rho\bigl(|f'(x)|+\delta\bigr)+O(h^4)$, using
+$\max(|g(x)|,|R_h|)\le|f'(x)|+\delta+O(h^4)$. Rearranging gives the contrapositive.
+\end{proof}
+In floating point, rounding adds $O(uM/h)$ to $R_h$, with $u=2^{-53}$ and $M$ a bound for $|f|$ near $x$; for
+$h\ge10^{-4}$ this is about $10^{-12}M$, far below the $10^{-7}$ floor for the functions in the battery. Higher orders
+use the corresponding stencils with $\rho=10^{-5},10^{-4},10^{-3}$ and larger $h$. The second-order Richardson factor is
+$\tfrac43$ as for the first; our first implementation used $\tfrac{16}{15}$, which the battery exposed as false
+alarms---an example of the oracle being audited by the engine as much as the converse.
+
+\begin{lemma}[Missed roots]\label{lem:roots}
+Let $p$ be a nonzero polynomial of degree $d\le9$, sampled at $x_k=-1.5+0.27k$, $k=0,\dots,11$. Suppose the divided
+differences of order $d{+}1$ are all below the threshold $10^{-7}\max(1,\max_k|p(x_k)|)$ while those of order $d$ are
+not, so that the oracle recovers $d$. If an answer lists fewer than $d$ distinct roots and $p'$ vanishes at none of
+them, then some root of $p$ is missing.
+\end{lemma}
+\begin{proof}
+In exact arithmetic divided differences of order $d+1$ vanish identically exactly for polynomials of degree $\le d$, and
+those of order $d$ equal the leading coefficient (the oracle examines orders up to ten). By the fundamental theorem of
+algebra $p$ has $d$ roots counted with multiplicity; if none of the listed roots is multiple ($p'\ne0$ there), the
+listed distinct roots account for fewer than $d$ of them.
+\end{proof}
+Floating-point divided differences are ill-conditioned for high orders; the battery's equations have degree at most
+four, where the computed differences of order $d+1$ are many orders of magnitude below the threshold.
+
+\begin{proposition}[Multiple eigenvalues]\label{prop:mult}
+Let $\lambda$ be a root of multiplicity $m$ of a polynomial $p$, write $p(z)=(z-\lambda)^m q(z)$ and suppose
+$|q(z)|\ge\kappa>0$ on the disc $|z-\lambda|\le r$. If $\tilde p=p+e$ with $|e(z)|\le\eta$ on that disc, then every
+root $\tilde z$ of $\tilde p$ in the disc satisfies $|\tilde z-\lambda|\le(\eta/\kappa)^{1/m}$; if moreover
+$\eta<\kappa\varrho^m$ for some $\varrho\le r$, then $\tilde p$ has exactly $m$ roots in $|z-\lambda|<\varrho$.
+\end{proposition}
+\begin{proof}
+At a root, $|\tilde z-\lambda|^m\kappa\le|p(\tilde z)|=|e(\tilde z)|\le\eta$. On the circle $|z-\lambda|=\varrho$,
+$|e|\le\eta<\kappa\varrho^m\le|p|$, so by Rouch\'e's theorem $\tilde p$ and $p$ have the same number of roots, $m$,
+inside it.
+\end{proof}
+Rounding of relative size $\varepsilon$ in the interpolated characteristic polynomial therefore moves an $m$-fold
+eigenvalue by $O(\varepsilon^{1/m})$ \citep[cf.][]{wilkinson1965algebraic}: a triple eigenvalue is found only to about
+five digits. The oracle accordingly matches each answered eigenvalue to the nearest unused reference root with relative
+tolerance $\max(10^{-5},30\,\varepsilon^{1/m})$, $\varepsilon=10^{-15}$, where $m$ is the multiplicity the answer
+claims, and independently requires $|\det(\lambda I-A)|\le10^{-7}\bigl(\max(1,\max_{ij}|a_{ij}|)+|\lambda|\bigr)^n$. The floor
+$10^{-5}$ admits eigenvalues printed to six decimals; a wrong eigenvalue closer than that to a true one would pass.
+
+\begin{remark}[What a pass means]
+Two functions analytic on a connected domain that agree on a set with an accumulation point coincide. A finite sample
+can therefore never prove an identity, but for a wrong answer to pass, the difference must be within tolerance at every
+sample point; for the analytic, non-identically-zero differences produced by typical engine errors this does not happen
+at generic points. The points are fixed for reproducibility and include small and negative values to stay inside
+restricted domains (e.g.\ $\arcsin 2x$). Fixed, published points are a weakness against adversarial answers
+(\S\ref{sec:discussion}). For sums of polynomials the engine's own check is a proof (Lemma~\ref{lem:sums}).
+\end{remark}
+
+% =====================================================================
+\section{An exact linear-algebra layer}\label{sec:linalg}
+
+The production build answered determinants, inverses, transposes, rank and $2\times2$ eigenvalues, but its source was
+lost, and the audit (\S\ref{sec:audit}) found that it dropped scalar factors in matrix expressions and refused reduced
+row-echelon forms, null spaces, larger eigenproblems and linear systems. We re-implemented the layer from scratch with
+the design rule that every result is computed exactly and every elimination step is shown as a student would write it.
+
+\paragraph{Arithmetic and elimination}
+Entries are rationals $p/q$ with 64-bit numerator and denominator, reduced by $\gcd$ after every operation, with
+overflow detected and reported (the engine refuses rather than wraps); decimals in the input are converted to the
+nearest fraction with a small denominator or a power of ten. Gauss--Jordan elimination records each operation in
+textbook form ($R_2\leftarrow R_2-3R_1$, $R_1\leftrightarrow R_3$, $R_2\leftarrow\tfrac12R_2$) together with the matrix
+after it; long sequences are grouped per pivot column. The same routine yields rank, the reduced row-echelon form, a
+null-space basis (one vector per free column, scaled to integers) and the inverse from $[A\,|\,I]$, whose result is
+checked by computing $AA^{-1}=I$ exactly. Determinants are computed by elimination and, up to $5\times5$, a second time
+by cofactor expansion; matrices with letters are expanded symbolically along the row with the most zeros, and $2\times2$
+inverses with letters use the adjugate.
+
+\paragraph{Eigenproblems}
+The characteristic polynomial $\det(\lambda I-A)=\sum_k c_k\lambda^k$ is computed over $\Q$ by the Faddeev--LeVerrier
+recursion \citep{faddeev1963computational}: $M_0=0$, $c_n=1$, and for $k=1,\dots,n$
+\[
+M_k=AM_{k-1}+c_{n-k+1}I,\qquad c_{n-k}=-\tfrac1k\operatorname{tr}(AM_k).
+\]
+Rational eigenvalues are found by the rational-root theorem and removed by synthetic division, which also yields their
+algebraic multiplicities; a remaining quadratic factor gives exact real radicals or complex conjugate pairs; anything
+left is solved numerically (Durand--Kerner, \citealp{kerner1966gesamtschritt}) and printed to six decimals. For each
+exact eigenvalue an eigenvector basis is obtained by exact elimination of $A-\lambda I$ (over $\Q(i)$ for Gaussian
+rationals; $v=(b,\lambda-a)^{\mathsf T}$ for $2\times2$ matrices with irrational eigenvalues). The steps state the trace
+and determinant checks $\sum\lambda_i=\operatorname{tr}A$, $\prod\lambda_i=\det A$, and the result says whether $A$ is
+diagonalisable (geometric multiplicities summing to $n$). For example, for $A=\begin{psmallmatrix}2&1&1\\1&2&1\\1&1&2\end{psmallmatrix}$
+the engine answers $\lambda=1$ (multiplicity~2) with $v_1=(1,-1,0)^{\mathsf T}$, $v_2=(1,0,-1)^{\mathsf T}$ and
+$\lambda=4$ with $v=(1,1,1)^{\mathsf T}$, diagonalisable.
+
+\paragraph{Matrix expressions and linear systems}
+A small expression parser handles $+$, $-$, $\times$, scalar multiples, integer powers (negative powers through the
+inverse), ${}^{\mathsf T}$, $\det$, $\operatorname{tr}$ and the other matrix functions inside expressions, with
+dimension errors explained. Systems are read in ordinary notation (\texttt{2x + y = 3; x + 3y = 5}). Coefficients are
+extracted by evaluating each equation at the origin and the unit vectors, and linearity is confirmed at further points
+before anything is solved. Elimination runs on the augmented matrix with pivots allowed in the constant column, so a
+pivot there certifies $\operatorname{rank}A<\operatorname{rank}[A\,|\,b]$ and the answer ``no solution''; otherwise free
+variables become parameters $t,s,\dots$ (\texttt{x = 1 - t - s, y = t, z = s}). Every answer is substituted back
+exactly.
+
+\paragraph{Sums}
+Finite sums are evaluated exactly. For symbolic upper limits the engine uses the following fact
+\citep[ch.~2]{graham1994concrete}.
+
+\begin{lemma}[Polynomial sums]\label{lem:sums}
+Let $f$ be a polynomial of degree $d$ and $S(n)=\sum_{k=a}^{n}f(k)$ for integers $n\ge a$. Then $S$ agrees on these
+integers with a unique polynomial $P$ of degree $d+1$, and $P$ is determined by $S(a),\dots,S(a+d+1)$. Consequently a
+proposed closed form of degree at most $d+1$ that equals $S(n)$ for $d+2$ values of $n$ is correct for all $n\ge a$.
+\end{lemma}
+\begin{proof}
+The forward difference $\Delta P(n)=P(n+1)-P(n)$ maps polynomials of degree $j\ge1$ to polynomials of degree exactly
+$j-1$ (since $\Delta n^j=jn^{j-1}+\dots$), so it maps the polynomials of degree $\le d+1$ onto those of degree $\le d$,
+and there is $P$ of degree $d+1$ with $\Delta P(n)=f(n+1)$; adjusting the constant term gives $P(a)=f(a)=S(a)$. Then
+$S-P$ has zero forward difference on the integers $n\ge a$ and vanishes at $a$, so $S=P$ there. A nonzero polynomial of
+degree $\le d+1$ has at most $d+1$ roots, which gives uniqueness and the last statement.
+\end{proof}
+The engine interpolates $P$ exactly from $d+2$ values, factors it over $\Q$ (e.g.\ $\sum_{k=1}^n k^3=\tfrac14n^2(n+1)^2$)
+and compares it with exact partial sums for ten values of $n$, which by Lemma~\ref{lem:sums} is a proof whenever $d\le8$.
+Geometric sums use $\sum_{k=a}^{n}r^k=(r^{n+1}-r^a)/(r-1)$.
+
+\paragraph{Vector calculus}
+Divergence, curl (planar and spatial) and the Laplacian are built from the engine's symbolic partial derivatives, with
+one step per component; the gradient accepts textbook notation with an evaluation point.
+
+\paragraph{The web build}
+The page's \texttt{main.wasm} was rebuilt from this source (Nim to C, Emscripten in standalone mode) behind the same
+page contract, replacing the production binary. It is 0.85\,MB instead of 3.54\,MB. In headless Chromium at an iPad
+viewport ($1180\times820$) we solved 64 problems, including all 56 page examples, by clicking the page's own controls:
+the engine was ready after 1.3\,s, a result was rendered in a median 15\,ms (maximum 0.73\,s), no problem produced an
+error card, and all 9{,}647 formulas emitted for the step trees render without a KaTeX error. Very long step trees are
+cut at 400 nodes, with the deeper sub-steps folded into a note.
+
+% =====================================================================
+\section{Auditing the engine}\label{sec:audit}
+
+\subsection{Battery and protocol}
+The battery has 188 problems. The first 114 cover a first university calculus and differential-equations course
+(Table~\ref{tab:battery}): standard derivatives, integrals requiring substitution, parts, trigonometric identities and
+partial fractions, definite and iterated integrals, limits of the forms $0/0$, $\infty/\infty$, $0\cdot\infty$ and
+$1^\infty$, series, polynomial equations up to degree four, multivariable derivatives, critical points, tangent lines,
+Laplace transforms, inverse transforms and initial-value problems. The other 74 cover linear algebra, systems, sums,
+vector calculus and two equations with complex roots (Table~\ref{tab:extension}). As a second, pre-existing set we use
+the 56 examples that ship with the production page, which were written when the site was built, before this study.
+Each problem is solved and judged by the oracle: \emph{pass}, \emph{wrong} (oracle fail) or \emph{unsolved} (the engine
+refuses). The production build is driven through its web page in headless Chromium and its answers are read from the
+rendered page; for this the oracle accepts the page's \LaTeX\ notation for matrices and eigenvalue lists by a purely
+notational rewrite, added before the final grading run. The rebuilt engine is graded both natively and through the
+rebuilt page; both pass every problem. On the page examples, four production answers could not be read by the oracle
+and were classified by inspection (one correct matrix product, three garbled answers).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Calculus part of the battery (pass / wrong / unsolved). The archived source and the production build received
+the same verdict on all 114 problems.}\label{tab:battery}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Operation & $n$ & Original $=$ production & Rebuilt \\
+\midrule
+derivative & 16 & 16 / 0 / 0 & 16 / 0 / 0 \\
+second derivative & 3 & 2 / \textbf{1} / 0 & 3 / 0 / 0 \\
+$n$-th derivative & 3 & 3 / 0 / 0 & 3 / 0 / 0 \\
+integral & 19 & 7 / \textbf{1} / 11 & 19 / 0 / 0 \\
+definite integral & 8 & 4 / \textbf{2} / 2 & 8 / 0 / 0 \\
+multiple integral & 4 & 3 / 0 / 1 & 4 / 0 / 0 \\
+limit & 10 & 5 / \textbf{4} / 1 & 10 / 0 / 0 \\
+Taylor / Maclaurin & 8 & 8 / 0 / 0 & 8 / 0 / 0 \\
+solve (equations) & 8 & 6 / 0 / 2 & 8 / 0 / 0 \\
+partial, mixed, gradient, implicit & 9 & 9 / 0 / 0 & 9 / 0 / 0 \\
+critical points & 3 & 2 / 0 / 1 & 3 / 0 / 0 \\
+tangent line & 4 & 1 / \textbf{3} / 0 & 4 / 0 / 0 \\
+Laplace, inverse Laplace, IVP & 15 & 14 / 0 / 1 & 15 / 0 / 0 \\
+simplify & 4 & 4 / 0 / 0 & 4 / 0 / 0 \\
+\midrule
+Total & 114 & 84 / \textbf{11} / 19 & 114 / 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Linear algebra, sums and vector calculus (pass / wrong / unsolved). Production's seven passing eigenproblems
+are $2\times2$ eigenvalues without eigenvectors, complex ones unsimplified (e.g.\ $(0-\sqrt{-4})/2$). One production
+answer, $\det(A)\cdot I$ returned with entries ``$\det(0)$'', cannot be evaluated by the oracle and is counted as wrong
+by inspection.}\label{tab:extension}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Operation & $n$ & Production & Rebuilt \\
+\midrule
+determinant & 8 & 8 / 0 / 0 & 8 / 0 / 0 \\
+inverse & 6 & 6 / 0 / 0 & 6 / 0 / 0 \\
+transpose, rank & 6 & 6 / 0 / 0 & 6 / 0 / 0 \\
+reduced row-echelon form & 3 & 0 / 0 / 3 & 3 / 0 / 0 \\
+null space & 3 & 0 / 0 / 3 & 3 / 0 / 0 \\
+eigenvalues and eigenvectors & 11 & 7 / 0 / 4 & 11 / 0 / 0 \\
+matrix expressions & 10 & 3 / \textbf{3} / 4 & 10 / 0 / 0 \\
+linear systems & 6 & 0 / 0 / 6 & 6 / 0 / 0 \\
+sums & 9 & 0 / 0 / 9 & 9 / 0 / 0 \\
+divergence, curl, Laplacian & 8 & 0 / 0 / 8 & 8 / 0 / 0 \\
+gradient at a point & 2 & 2 / 0 / 0 & 2 / 0 / 0 \\
+equations with complex roots & 2 & 0 / \textbf{1} / 1 & 2 / 0 / 0 \\
+\midrule
+Total & 74 & 32 / \textbf{4} / 38 & 74 / 0 / 0 \\
+\midrule
+\multicolumn{2}{@{}l}{Whole battery (188)} & 116 / \textbf{15} / 57 & 188 / 0 / 0 \\
+\multicolumn{2}{@{}l}{Page examples (56)} & 38 / \textbf{8} / 10 & 56 / 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Findings}
+Every wrong answer of the production build---15 on the battery, 8 on its own page examples---was displayed with a
+verification label: ``\ok\ verified by repeated symbolic differentiation'' for a wrong second derivative,
+``\ok\ verified entry by entry'' for $A+2I$ computed as $A+I$, ``\ok\ verified by substitution'' for an equation of
+degree four answered with two of its four roots, and, for a garbled partial derivative,
+``\ok\ symbolic result produced; numerical check inconclusive''. The engine's self-verification shared the defects it
+was meant to catch. Table~\ref{tab:defects} lists the seven root causes.
+
+The rebuilt engine was not exempt. While this revision was prepared, a test of the overflow behaviour showed that
+$1\times1$ and $2\times2$ determinants of numeric matrices still went through the floating-point simplifier, so that
+$\det\begin{psmallmatrix}123456789012&2\\3&123456789012\end{psmallmatrix}$ was printed as the saturated integer
+$-2^{63}$. The oracle rejected the answer. Small determinants now use the checked rational path, which refuses on
+overflow, and the printer writes floating-point values beyond $2^{53}$ as $m\cdot10^k$ instead of as integers.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Root causes of the wrong answers and their fixes.}\label{tab:defects}
+\begin{tabularx}{\linewidth}{@{}P{0.2\linewidth}LL@{}}
+\toprule
+Defect & Symptom & Fix \\
+\midrule
+Unary minus bound tighter than \texttt{\^} & $\frac{d^2}{dx^2}e^{-x^2}$ answered as the derivative of $e^{(-x)^2}$ & Precedence $-x^2=-(x^2)$; signed exponents \\ \addlinespace[3pt]
+Simplifier mapped $0/0\mapsto0$ and $a/a\mapsto1$ for $a=0$ & Five $0/0$ limits (four in the battery, one page example) returned $0$ ``by direct substitution'' & Guards on zero; limits evaluated before simplifying; L'H\^opital for $0/0$, $\infty/\infty$; $0\cdot\infty$, $1^\infty$ via $\exp(g\ln f)$; $x\to\infty$ via $x=1/u$ \\ \addlinespace[3pt]
+Integration bounds and page notation not parsed & $\int_0^\pi\sin x\,dx$ returned $-\cos x+C$ marked solved; \texttt{int\_0\^{}pi} and \texttt{d/dy} read as products of letters & Bounds parsed by the engine, including $\infty$; textbook notation layer \\ \addlinespace[3pt]
+Tangency point ignored or misread & Tangent to $x^2$ ``at 1'' computed at $0$; ``tangent $\sin x$ at 0'' gave $y=0$, ``tangent $x^3-3x+1$ at 0'' gave $y=-3x$ & Read ``at $a$'', ``$x=a$'', ``$a$'' and the page form; refuse otherwise \\ \addlinespace[3pt]
+Fractional exponents printed bare & $\int\sqrt{x}\,dx$ printed as \texttt{2/3*x\^{}3/2} & Parenthesise fractional and negative exponents \\ \addlinespace[3pt]
+Scalar factors dropped in matrix expressions & $A+2I\to A+I$, $I-3A\to I-A$, $\det(A)\,I$ with entries $\det(0)$ & New expression parser (\S\ref{sec:linalg}); independent evaluation in the oracle \\ \addlinespace[3pt]
+Incomplete root sets & $x^4-2=0$ answered $x=\pm\sqrt{1.41421356}$ & Biquadratics with exact nested radicals and complex roots; numeric remainders listed with complex pairs \\ \addlinespace[3pt]
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Coverage}
+The refusals were removed by adding techniques with their own teaching steps: the linear-algebra layer of
+\S\ref{sec:linalg}; polynomial expansion; linear and $u$-substitution (detected by a constant ratio between a factor and
+the inner derivative); tabular integration by parts for polynomial $\times\{\exp,\sin,\cos\}$, logarithms and inverse
+trigonometric functions; power-reduction and $\tan/\sec^2$ identities; $e^{ax}\sin bx$ by solving for the integral;
+partial fractions over distinct real roots or an irreducible quadratic; the rational-root test with synthetic division
+for equations and critical points; and inverse Laplace transforms by residues. A presentation pass collects like terms
+and folds exact constants ($\sin2\pi=0$, $\sqrt8=2\sqrt2$, $e^1=e$); its result replaces the engine's answer only if the
+two agree numerically at sample points.
+
+\subsection{Oracle sensitivity}
+To estimate soundness against typical slips we corrupted every applicable engine answer in the battery with eight
+operators (Table~\ref{tab:mutation}). Besides global perturbations (scaling, negation, adding one) we use local ones that
+change a single number in the answer---the first or the second numeric literal is increased by one, which models a
+wrong coefficient, entry, bound or eigenvalue---and root-level ones. Identity mutations (e.g.\ negating $0$) are excluded.
+The oracle rejected all 443 corrupted answers. Earlier versions passed $-\tfrac16\cdot1.01$ for
+$\lim_{x\to0}(\sin x-x)/x^3$, accepted a dropped complex root and accepted ``$\{1\}$'' (a bumped $\{0\}$) as a null
+space; these led to the extrapolated limit check, the root count of Lemma~\ref{lem:roots} and a strict null-space reader.
+Conversely, the first eigenvalue test rejected a \emph{correct} triple eigenvalue, which led to the tolerance of
+Proposition~\ref{prop:mult} and the additional determinant test.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Mutation analysis of the frozen oracle (corrupted answers rejected / total).}\label{tab:mutation}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Kind & Mutation & Rejected \\
+\midrule
+global & scale by 1.01 & 112 / 112 \\
+ & negate & 100 / 100 \\
+ & add 1 (not antiderivatives) & 81 / 81 \\
+ & swap $\sin\leftrightarrow\cos$ & 20 / 20 \\
+local & first number $+1$ & 65 / 65 \\
+ & second number $+1$ & 44 / 44 \\
+roots & shift a root by $\tfrac12$ & 9 / 9 \\
+ & drop a root & 12 / 12 \\
+\midrule
+ & Total & 443 / 443 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statics}
+The statics engine already verifies its answers exactly. Through \texttt{qmech} all fourteen built-in textbook problems
+reproduce their known answers, and the engine's own 28-problem suite passes. An end-to-end test builds the problem of
+a $5\,$kg block held by a rope on a smooth $30^\circ$ slope with five \texttt{element add} calls and obtains
+$N=mg\cos\theta=42.5\,$N and $T=mg\sin\theta=24.5\,$N; the exported Markdown contains the free-body diagram step,
+both equations, the elimination, the numbers and the check. Numbers are rounded to three significant figures with trailing zeros dropped
+(16.97\,N prints as 17\,N), next to the exact symbolic expression they come from.
+
+\subsection{Interface cost}
+Measured over the 188 problems with one process per call, as an agent invokes it: median latency 3.9\,ms, 95th
+percentile 20\,ms, maximum 295\,ms (linear-algebra calls: median 3.7\,ms, maximum 9.9\,ms). A \texttt{--json} answer has
+a median of 395 characters ($\approx$100 tokens) and at most 599. Full step trees can reach 195\,KB, so the harness
+offers \texttt{--depth}; at depth two the outline has a median of 2.2\,KB. The generated skill is 7.7\,KB for
+\texttt{qsolve} (about $1/32$ of the $\approx$250\,KB engine source) and 10.9\,KB for \texttt{qmech}. Driving the
+deployed WebAssembly build headlessly costs about 7\,s per cold call and 0.3\,s per problem in a batch.
+
+% =====================================================================
+\section{Planned study with a language model in the loop}\label{sec:llm}
+\textbf{Status: not yet run.} The measurements above concern the tools. The end-to-end question---does a low-cost
+orchestrator produce correct study material more cheaply with the tools than without them?---will be answered as
+follows; the protocol will be registered (OSF) before data collection.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Model and agent.} DeepSeek (V4.1 Flash) through the NanoClaude agent, temperature as deployed, with the
+\texttt{qsolve}/\texttt{qmech} skills installed (\emph{tools}) or with tool use disabled (\emph{no tools}); price per
+million tokens and latency reported.
+\item \textbf{Items.} A held-out set of 150 calculus and linear-algebra exercises from the target curriculum's textbooks
+and past examinations, frozen and hashed before any further engine change; ASyMOB-style perturbations
+\citep{shalyt2025asymob}; and 40 statics word problems written by instructors, each with a figure description.
+\item \textbf{Outcomes.} (i) Final-answer correctness judged by the frozen oracle, with SymPy as a second referee for
+agreement statistics; (ii) step validity rated by two instructors blind to condition; (iii) tokens, wall time and price;
+(iv) for statics, \emph{modelling} errors---a correct solution of a wrongly built scene---which no engine can detect.
+\item \textbf{Hypotheses.} H1: tools raise final-answer correctness. H2: with the rule ``publish only
+\texttt{check=pass}'', the published error rate is at most the engine's. H3: tools lower the cost per correct solution.
+H4: in statics, modelling errors dominate the remaining errors.
+\item \textbf{Analysis.} Paired comparisons per item (McNemar for correctness), bootstrap intervals for cost; a pilot
+with 30 items per condition precedes the full run.
+\end{itemize}
+
+% =====================================================================
+\section{Discussion and limitations}\label{sec:discussion}
+\paragraph{Self-verification is not verification}
+The production engine labelled every one of its wrong answers ``verified''---15 on the battery and eight among the
+examples on its own front page. Its checks reused the parser, simplifier and expression evaluator that caused the errors. Independence of the
+referee---different parser, different arithmetic, different method---was decisive, and it remained decisive when the
+engine was rebuilt: the mutation analysis found gaps in the \emph{oracle} that only an engine-independent check of the
+oracle itself could reveal.
+
+\paragraph{Controllability}
+The arrangement makes three things auditable that free-form tool use does not: the computation (fixed engine versions),
+the judgement (a frozen oracle with recorded counterexamples) and the provenance (each answer carries its operation,
+normalised input, engine and check). For a national curriculum an error, once found, is fixed once and re-checked
+everywhere by re-running the battery.
+
+\paragraph{Limitations}
+The battery was written by the author and was used to find defects, to develop fixes and to report results; it is a
+development set, and the page examples, although written before this study, were also seen during development. The
+held-out evaluation of \S\ref{sec:llm} is required before claims about unseen problems. The oracle was itself corrected
+during the audit (a Richardson factor, a limit criterion, a null-space reader, the eigenvalue tests) before being frozen;
+its false-alarm rate against an independent CAS has not yet been measured. It is numeric, uses fixed published sample
+points, and reports \emph{skip} where it has no method (for example when letters coincide with the constants $e$ or
+$i$). Exact arithmetic uses 64-bit rationals and refuses on overflow rather than switching to big integers, which
+suffices for classroom matrices but not for large ones. Eigenvalues outside $\Q$ and quadratic extensions are given
+numerically. The statics engine solves the scene it is given; translating a word problem into a scene is the step most
+likely to fail with a language model, and only instructor review or a second, independent modelling can catch it. Skills
+are an attack surface \citep{saha2026under,schmotz2025agent}; ours are generated from code and contain no executable
+payloads, but registries must still be trusted.
+
+% =====================================================================
+\section{Conclusion}
+Confining a low-cost model to orchestration and putting exact engines behind agent-native command lines turns ``the
+model might be wrong'' into a testable engineering problem---provided the engines are themselves tested. An independent
+oracle found that every wrong answer of a deployed calculus and linear-algebra engine---15 on our battery, 8 on its own
+page examples---carried the engine's own ``verified'' label; it drove fixes and a
+rebuilt exact linear-algebra layer, and now certifies the rebuilt engine on all 188 battery problems and all 56 page
+examples at a cost of milliseconds and about a hundred tokens per call. How much of this reaches the student through a
+real model is the subject of the planned study.
+
+\section*{Data and code availability}
+[Repository URL to be added.] The repository contains:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item the harness library and procedure, \path{cli-anything-nim};
+\item the harnesses, \path{QOQORO_Solve/agent-harness} and \path{QOQORO_Mechanics/agent-harness};
+\item the engine source including the linear-algebra layer, \path{QOQORO_Solve/nim};
+\item the battery, page examples, mutation script, oracle hash, production labels and raw results,
+\path{paper-agentcli/data}.
+\end{itemize}
+A live build of the rebuilt engine runs at \url{https://et-rekod.web.id:8454/}.
+
+\section*{Declaration of generative AI use}
+An AI assistant (Claude, Anthropic) was used to write code, run the experiments and draft this manuscript under the
+author's direction; the author checked the results and is responsible for the content.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}
