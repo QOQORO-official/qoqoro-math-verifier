@@ -8,7 +8,16 @@ The deployed engine labeled 15 wrong answers on a 188-problem set and 8 wrong an
 
 ## Source and benchmark data
 
-[Download the source archive](./qoqoro-math-verifier.zip) and extract it to access both Nim engines, the independent oracle, the CLI harnesses, the benchmark inputs and results, and the LaTeX manuscript. The archive includes build and reproduction instructions.
+| Component | Contents |
+| --- | --- |
+| [QOQORO Solve](QOQORO_Solve/) | Nim calculus and exact linear algebra engines, web interface, and CLI |
+| [Independent oracle](QOQORO_Solve/agent-harness/src/oracle.nim) | Numeric verification used in the audit |
+| [QOQORO Mechanics](QOQORO_Mechanics/) | Exact symbolic statics solver and CLI |
+| [CLI-Anything for Nim](cli-anything-nim/) | Shared command-line harness library |
+| [Benchmark data](data/) | Audit results, timings, and mutation results |
+| [Manuscript](paper/) | PDF, LaTeX source, and references |
+
+For build and reproduction commands, see the [Solve harness README](QOQORO_Solve/agent-harness/README.md).
 
 ## Cite the preprint
 
